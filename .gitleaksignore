@@ -1,3 +1,7 @@
 # Dear ImGui's key enumeration loop is code, not an API credential.
 b518d7ab6ed328bb5bfb14c9c7cf611c23ab8b57:ThirdParty/imgui/imgui.cpp:generic-api-key:4599
 ThirdParty/imgui/imgui.cpp:generic-api-key:4599
+
+# Adjacent ReShade API documentation anchor IDs are public routes, not a credential.
+783815ee3e17282acb27698d970b823e90427889:.CyDocBuild/legacy-routes.json:generic-api-key:1
+.CyDocBuild/legacy-routes.json:generic-api-key:1

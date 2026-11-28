@@ -2,10 +2,12 @@
 id: hlsl
 title: Éditer, compiler, appliquer et restaurer le HLSL
 description: Modifier et compiler le HLSL, appliquer un remplacement, puis restaurer l’original.
-section: Guide utilisateur
+section: Guide utilisateur / Shaders et mods
+previous: shaders
+next: profiles
 order: 7
 parent: shaders
-sourceRevision: 418e10758453
+sourceRevision: 708254a8aff4
 ---
 
 # Éditer, compiler, appliquer et restaurer le HLSL {#edit-compile-apply-and-restore-hlsl}
@@ -44,5 +46,5 @@ Une reconstruction de décompilateur dans le thème clair ; ce n’est pas le co
 Conservez le bytecode original ; relisez et compilez la reconstruction avant de l’appliquer explicitement.
 
 ```diagram
-{"type":"flow","title":"Parcours de modification d’un shader","nodes":[{"id":"inspect","label":"1. Inspecter le bytecode","x":0,"y":0,"width":280},{"id":"edit","label":"2. Reconstruire / éditer","x":300,"y":0,"width":280},{"id":"compile","label":"3. Compiler et vérifier","x":600,"y":0,"width":280},{"id":"apply","label":"4. Appliquer en direct","x":600,"y":160,"width":280},{"id":"verify","label":"5. Observer ou restaurer","x":300,"y":160,"width":280},{"id":"save","label":"6. Sauver profil / mod","x":0,"y":160,"width":280}],"edges":[{"from":"inspect","to":"edit"},{"from":"edit","to":"compile"},{"from":"compile","to":"apply"},{"from":"apply","to":"verify"},{"from":"verify","to":"save"}]}
+{"type":"flow","title":"Parcours de modification d’un shader","nodes":[{"id":"inspect","label":"1. Inspecter le bytecode","x":0,"y":0,"width":280},{"id":"edit","label":"2. Reconstruire / éditer","x":300,"y":0,"width":280},{"id":"compile","label":"3. Compiler et vérifier","x":600,"y":0,"width":280},{"id":"apply","label":"4. Appliquer en direct","x":600,"y":160,"width":280},{"id":"verify","label":"5. Observer ou restaurer","x":300,"y":160,"width":280},{"id":"save","label":"6. Sauver profil / mod","x":0,"y":160,"width":280}],"edges":[{"from":"inspect","to":"edit"},{"from":"edit","to":"compile"},{"from":"compile","to":"apply"},{"from":"apply","to":"verify"},{"from":"verify","to":"save"}],"description":"Inspectez et modifiez une reconstruction, compilez-la, appliquez-la au direct, vérifiez ou restaurez, puis sauvegardez le travail à conserver."}
 ```

@@ -2,7 +2,9 @@
 id: automation
 title: Piloter l’application avec une IA ou des scripts
 description: Naviguer et agir dans l’application réelle avec les commandes partagées.
-section: Guide utilisateur
+section: Guide utilisateur / Assistance et automatisation
+previous: mcp
+next:
 order: 14
 parent: mcp
 sourceRevision: f7286812af82

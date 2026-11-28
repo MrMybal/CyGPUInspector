@@ -2,7 +2,7 @@
 
 ## Forme
 
-`CyGPUInspectorMCP.exe` utilise CyMCPSDK 0.7.2 pour MCP sur stdio et transmet les opérations au
+`CyGPUInspectorMCP.exe` utilise CyMCPSDK 0.7.5 pour MCP sur stdio et transmet les opérations au
 standalone ouvert par son pipe nommé local. Le standalone possède l'état et les permissions ; les
 requêtes s'exécutent sur son thread d'interface. Le proxy peut conserver des snapshots bornés de gros
 résultats. Il ne s'accorde pas de permissions. Le standalone expose aussi les mêmes opérations en HTTP

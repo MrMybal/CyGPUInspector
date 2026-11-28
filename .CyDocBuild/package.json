@@ -13,7 +13,7 @@
     "check:export": "node check.mjs .CyDocBuild/internal/pages/site"
   },
   "dependencies": {
-    "cydoc": "file:vendor/cydoc-0.1.0.tgz"
+    "cydoc": "file:vendor/cydoc-0.2.0.tgz"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1"

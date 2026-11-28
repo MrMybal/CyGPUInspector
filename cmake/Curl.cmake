@@ -1,0 +1,28 @@
+# CyMCPSDK 0.7.4+ uses libcurl for its HTTP clients. Build a static Schannel
+# transport, with no extra runtime DLLs, and retain HTTP/HTTPS provider support.
+include(FetchContent)
+set(CYGI_CURL_SOURCE_DIR "" CACHE PATH "Optional curl 8.23.0 source checkout")
+if(NOT CYGI_CURL_SOURCE_DIR AND EXISTS "${CMAKE_SOURCE_DIR}/../CyMCPSDK/.tools/curl/curl-8.23.0/CMakeLists.txt")
+    set(CYGI_CURL_SOURCE_DIR "${CMAKE_SOURCE_DIR}/../CyMCPSDK/.tools/curl/curl-8.23.0")
+endif()
+set(BUILD_CURL_EXE OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_STATIC_LIBS ON CACHE BOOL "" FORCE)
+set(CURL_STATIC_CRT ON CACHE BOOL "" FORCE)
+set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+set(CURL_USE_SCHANNEL ON CACHE BOOL "" FORCE)
+set(CURL_USE_OPENSSL OFF CACHE BOOL "" FORCE)
+set(CURL_USE_LIBPSL OFF CACHE BOOL "" FORCE)
+set(CURL_ZLIB OFF CACHE STRING "" FORCE)
+set(CURL_BROTLI OFF CACHE STRING "" FORCE)
+set(CURL_ZSTD OFF CACHE STRING "" FORCE)
+set(CURL_USE_LIBSSH2 OFF CACHE BOOL "" FORCE)
+set(HTTP_ONLY ON CACHE BOOL "" FORCE)
+if(CYGI_CURL_SOURCE_DIR)
+    FetchContent_Declare(cygi_curl SOURCE_DIR "${CYGI_CURL_SOURCE_DIR}")
+else()
+    FetchContent_Declare(cygi_curl
+        URL https://curl.se/download/curl-8.23.0.zip
+        URL_HASH SHA256=85477fe11408471285f38a601e7c6f53470d13be9a5a316919b071ad02e68213)
+endif()
+FetchContent_MakeAvailable(cygi_curl)

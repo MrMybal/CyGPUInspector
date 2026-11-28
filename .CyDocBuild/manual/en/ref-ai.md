@@ -3,9 +3,11 @@ id: ref-ai
 title: AI assistant and analysis
 description: Technical detail: Connect a provider, ask focused questions and choose assistant permissions.
 section: Technical reference
+previous: ai
+next:
 order: 19
 parent: ai
-revision: c5ee71b34b31
+revision: e7a9f27e1071
 ---
 
 # AI {#ai}
@@ -22,7 +24,7 @@ Provider work runs on workers; application operations execute through the standa
 ## The AI assistant panel {#the-ai-assistant-panel}
 
 Open **View > AI assistant**. The Chat, Options and Connection tabs show provider state, requests,
-approvals and the conversation. CyMCPSDK 0.7.2 supplies providers, streaming and conversation state.
+approvals and the conversation. CyMCPSDK 0.7.5 supplies providers, streaming and conversation state.
 
 ### Connection {#connection}
 

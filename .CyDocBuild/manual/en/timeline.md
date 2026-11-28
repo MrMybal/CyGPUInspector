@@ -2,7 +2,9 @@
 id: timeline
 title: Read GPU timings and the continuous timeline
 description: Read GPU intervals, follow several frames and interpret missing measurements.
-section: User guide
+section: User guide / Capture and inspect
+previous: capture
+next: graph
 order: 4
 parent: capture
 revision: 20bd508ab5d3

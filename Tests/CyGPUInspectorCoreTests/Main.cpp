@@ -5,6 +5,7 @@
 //
 // Copyright (C) 2026 Cyberalien. Licensed under the GNU AGPL v3 or later.
 #include <CyGPUInspectorCore/ControlPipe.hpp>
+#include <CyGPUInspectorCore/ApplicationPaths.hpp>
 #include <CyGPUInspectorCore/Json.hpp>
 #include <CyGPUInspectorCore/Localization.hpp>
 #include <CyGPUInspectorCore/Protocol.hpp>
@@ -330,6 +331,42 @@ namespace
 		Check(rejected["a"].Size() == 2, "the tolerated form still parses correctly");
 	}
 
+	void TestControlPipeStartup()
+	{
+		std::printf("Control pipe delayed startup\n");
+		const std::string name = "\\\\.\\pipe\\CyGPUInspectorTest.delayed." + std::to_string(GetCurrentProcessId());
+		cygi::ControlPipeServer server;
+		cygi::ControlPipeClient client;
+		std::atomic<bool> started{false}, finished{false};
+		bool connected = false;
+		std::thread connector([&] {
+			started = true;
+			connected = client.Connect(name.c_str(), 1000);
+			finished = true;
+		});
+		while (!started) Sleep(1);
+		Sleep(80); // The endpoint genuinely does not exist yet, as during server startup/rearming.
+		Check(!finished, "connection waits for a pipe that has not been created yet");
+		Check(server.Start(name.c_str()), "the delayed server starts");
+		connector.join();
+		Check(connected, "one Connect call survives delayed endpoint creation");
+		client.Disconnect(); server.Stop();
+
+		const ULONGLONG before = GetTickCount64();
+		Check(!client.Connect(name.c_str(), 60), "an absent endpoint still times out");
+		const ULONGLONG elapsed = GetTickCount64() - before;
+		Check(elapsed >= 50 && elapsed < 2000, "the missing-pipe wait respects its finite deadline");
+		Check(!client.Connect(name.c_str(), 0), "zero timeout remains a single immediate attempt");
+		Check(server.Start(name.c_str()), "the server restarts");
+		bool reconnected = true;
+		for (int i = 0; i < 25; ++i) {
+			reconnected = client.Connect(name.c_str(), 1000) && reconnected;
+			client.Disconnect();
+		}
+		Check(reconnected, "connections survive 25 asynchronous server rearm cycles");
+		server.Stop();
+	}
+
 	void TestControlPipe()
 	{
 		std::printf("Control pipe\n");
@@ -482,15 +519,49 @@ namespace
 		std::filesystem::remove_all(root, code);
 	}
 
+
+void TestApplicationPaths()
+{
+    namespace fs = std::filesystem;
+    const auto root = fs::temp_directory_path() / ("cygi-paths-" + std::to_string(GetCurrentProcessId()));
+    const auto first = root / "portable-a", moved = root / "portable-moved";
+    fs::create_directories(first / "App");
+    auto paths = cygi::ReadApplicationPaths(first / "App/CyGPUInspectorApp.exe");
+    Check(!paths.managed && !paths.portable && paths.config == first / "App", "legacy portable retains adjacent configuration");
+    fs::create_directories(first / "_cyinstall");
+    auto write = [](const fs::path& path, const cygi::Json& value) { std::ofstream file(path); file << value.Write(2); };
+    cygi::Json record = cygi::Json::Object();
+    record["app_id"] = "mrmybal.cygpuinspector";record["portable"] = true;
+    for (const auto* name : {"config", "data", "cache", "logs"}) record["paths"][name] = std::string("UserData/") + name;
+    write(first / "_cyinstall/app-install.json", record);
+    cygi::Json marker = cygi::Json::Object();marker["app_id"] = "mrmybal.cygpuinspector";marker["portable_format"] = 1;
+    write(first / "_cyinstall/portable.json", marker);
+    paths = cygi::ReadApplicationPaths(first / "App/CyGPUInspectorApp.exe");
+    Check(paths.managed && paths.portable && fs::equivalent(paths.config, first / "App") && fs::equivalent(paths.data, first / "App"), "managed portable preserves existing App storage layout");
+    fs::rename(first, moved);
+    paths = cygi::ReadApplicationPaths(moved / "App/CyGPUInspectorApp.exe");
+    Check(fs::equivalent(paths.installation, moved) && fs::equivalent(paths.data, moved / "App"), "moved portable resolves only its current directory");
+    record["paths"]["data"] = "../another-copy";write(moved / "_cyinstall/app-install.json", record);
+    bool refused = false;try { cygi::ReadApplicationPaths(moved / "App/CyGPUInspectorApp.exe"); } catch (...) { refused = true; }
+    Check(refused, "portable receipt cannot escape into another copy");
+    record["paths"]["data"] = "UserData/data";write(moved / "_cyinstall/app-install.json", record);
+    marker["app_id"] = "example.other";write(moved / "_cyinstall/portable.json", marker);
+    refused = false;try { cygi::ReadApplicationPaths(moved / "App/CyGPUInspectorApp.exe"); } catch (...) { refused = true; }
+    Check(refused, "portable marker must belong to the permanent application identity");
+    std::error_code error;fs::remove_all(root,error);
+}
+
 int main()
 {
 	std::printf("CyGPUInspectorCoreTests (protocol version %u)\n\n", cygi::kProtocolVersion);
 
+	TestApplicationPaths();
 	TestSha256();
 	TestRingBuffer();
 	TestShaderBlob();
 	TestSessionDirectory();
 	TestSharedMemory();
+	TestControlPipeStartup();
 	TestControlPipe();
 	TestJson();
 	TestLocalization();

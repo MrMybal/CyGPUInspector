@@ -3,6 +3,8 @@ id: ref-modpackages
 title: Paquets de mods et injecteur
 description: Détails techniques : Exporter les modifications choisies et appliquer le paquet avec CyGPUInjector.
 section: Référence technique
+previous: mods
+next:
 order: 29
 parent: mods
 sourceRevision: 008dc1a749b7

@@ -2,10 +2,12 @@
 id: offline
 title: Sauvegarder, rouvrir, comparer et partager
 description: Sauvegarder une frame, la rouvrir hors ligne, comparer et partager un cas complet.
-section: Guide utilisateur
+section: Guide utilisateur / Capturer et inspecter
+previous: resources
+next:
 order: 9
 parent: capture
-sourceRevision: 155c2f5e61aa
+sourceRevision: 9a9a352b8aef
 ---
 
 # Sauvegarder, rouvrir, comparer et partager {#save-reopen-compare-and-share-captures}
@@ -34,5 +36,5 @@ Si le format d’une ancienne/nouvelle capture est refusé, conservez le dossier
 Observation en direct, sauvegarde d’une frame et export profond des buffers répondent à des besoins différents ; aucun ne rejoue la frame.
 
 ```diagram
-{"type":"flow","title":"Choisir la bonne capture","nodes":[{"id":"live","label":"Historique en direct","x":0,"y":0,"width":280},{"id":"saved","label":"Une frame sauvegardée","x":300,"y":0,"width":280},{"id":"deep","label":"État profond des commandes","x":600,"y":0,"width":280},{"id":"bounded","label":"Observations bornées","x":0,"y":160,"width":280},{"id":"offline","label":"Hors ligne, sans pixels vivants","x":300,"y":160,"width":280},{"id":"export","label":"Export PNG / DDS séparé","x":600,"y":160,"width":280}],"edges":[{"from":"live","to":"bounded"},{"from":"saved","to":"offline"},{"from":"deep","to":"export"}]}
+{"type":"flow","title":"Choisir la bonne capture","nodes":[{"id":"live","label":"Historique en direct","x":0,"y":0,"width":280},{"id":"saved","label":"Une frame sauvegardée","x":300,"y":0,"width":280},{"id":"deep","label":"État profond des commandes","x":600,"y":0,"width":280},{"id":"bounded","label":"Observations bornées","x":0,"y":160,"width":280},{"id":"offline","label":"Hors ligne, sans pixels vivants","x":300,"y":160,"width":280},{"id":"export","label":"Export PNG / DDS séparé","x":600,"y":160,"width":280}],"edges":[{"from":"live","to":"bounded"},{"from":"saved","to":"offline"},{"from":"deep","to":"export"}],"description":"Choisissez le direct pour les observations récentes, une frame sauvegardée pour l’analyse hors ligne ou une capture profonde pour l’état des commandes et les pixels exportés séparément."}
 ```

@@ -2,7 +2,9 @@
 id: navigation
 title: Workspace, appearance and language
 description: Find panels, follow selections and adjust appearance or language.
-section: User guide
+section: User guide / Getting started
+previous: installation
+next: capture
 order: 2
 parent: welcome
 revision: f6189a643482

@@ -6,7 +6,7 @@
 
 ## Appearance and navigation
 
-The standalone uses **CyUI 1.2.0**, vendored in `ThirdParty/CyUI`, with the existing
+The standalone uses **CyUI 1.3.0**, vendored in `ThirdParty/CyUI`, with the existing
 Dear ImGui docking build. The default is the blue **Navy** theme. **View > Appearance**
 offers five themes, Compact/Comfortable density and 85–175% interface scaling. These
 preferences are saved under `appearance` in the existing settings JSON, preserving
@@ -41,12 +41,15 @@ language and a French selector independent of application settings. It includes
 task guides, full technical references, full-text search, article history, section
 navigation, application captures and localized diagrams. Images support zoom, pan, annotations and enlargement inside the documentation
 window. Static diagrams are compiled into accessible SVG.
-The bundle is resolved from `Help/` beside the EXE even with another working
+The bundle is resolved from `Documentation/` beside the EXE even with another working
 directory. A modern browser is required; no game, network, embedded browser runtime,
 Node.js installation or provider account is needed to read it.
-Missing translations visibly use English; missing images leave the article usable.
-The build and packager copy all source content and validate its delivery.
-See [the bundle maintenance instructions](../Help/README.md).
+The distributed manual includes complete English and French editions; missing images leave the article usable.
+The application distributes the complete generated reader, including both languages and local assets.
+Open [the local reader](../Documentation/Documentation.html#/en/welcome) directly if F1 cannot launch it.
+
+
+CyDoc 0.2.0 adds a breadcrumb, guided Previous/Next links, section-aware search, reading mode and diagram enlargement with text alternatives. The manual’s dependency example has an interactive graph and a searchable text view.
 
 For scripted rendering, use `--help-language=en` (or `fr`) followed by
 `--help-topic=welcome`, `capture`, `hlsl` or another stable manifest ID.

@@ -3,6 +3,8 @@ id: api-overview
 title: Public integration API
 description: Call capture exports and read or write portable mod packages.
 section: Developer reference
+previous: architecture
+next:
 order: 100
 revision: 0bc94ada6381
 ---

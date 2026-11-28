@@ -3,6 +3,8 @@ id: ref-resourcetracking
 title: Suivi des ressources
 description: Détails techniques : Prévisualiser les textures, régler les canaux et exporter le bon format d’image.
 section: Référence technique
+previous: resources
+next:
 order: 31
 parent: resources
 sourceRevision: 640a42151762

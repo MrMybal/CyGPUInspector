@@ -322,6 +322,7 @@ namespace
 
 int main(int argc, char **argv)
 {
+	std::setvbuf(stdout, nullptr, _IONBF, 0);
 	std::filesystem::path fake_session = argc > 1
 		? std::filesystem::path(argv[1])
 		: std::filesystem::path(argv[0]).parent_path() / "CyGPUInspectorFakeSession.exe";
@@ -355,15 +356,15 @@ int main(int argc, char **argv)
 		const bool found = WaitFor([&]() {
 			for (const cygi::SessionEntry &entry : directory.List())
 			{
-				if (entry.process_id == process.dwProcessId)
+				if (entry.process_id == process.dwProcessId && entry.frame_index >= 2 && entry.IsFresh())
 				{
 					target = entry;
 					return true;
 				}
 			}
 			return false;
-		}, 5000);
-		Check(found, "the fake session appears in the directory");
+		}, 60000);
+		Check(found, "the initialized fake session appears in the directory");
 
 		if (found)
 		{
@@ -535,7 +536,7 @@ int main(int argc, char **argv)
 				untimed.Build(cygi::FrameTimings(), graph, model.LastFrame().events);
 				Check(!untimed.Timed() && untimed.Spans().size() == graph.Passes().size(),
 					"without timings, every pass still has a place on the timeline");
-				Check(untimed.Length() == static_cast<double>(graph.Passes().back().last_event + 1),
+				Check(!graph.Passes().empty() && untimed.Length() == static_cast<double>(graph.Passes().back().last_event + 1),
 					"and the axis is in commands");
 				bool tiles = true;
 				for (size_t i = 1; i < untimed.Spans().size(); ++i)

@@ -2,7 +2,9 @@
 id: navigation
 title: Espace de travail, apparence et langue
 description: Retrouver les panneaux, suivre les sélections et régler apparence ou langue.
-section: Guide utilisateur
+section: Guide utilisateur / Premiers pas
+previous: installation
+next: capture
 order: 2
 parent: welcome
 sourceRevision: f6189a643482

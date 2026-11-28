@@ -6,6 +6,8 @@
 //
 // Copyright (C) 2026 Cyberalien. Licensed under the GNU AGPL v3 or later.
 #include "App/Application.hpp"
+#include "InstallerService.hpp"
+#include <CyGPUInspectorCore/ApplicationPaths.hpp>
 #include "Resource.h"
 
 #include <CyGPUInspectorCore/Version.hpp>
@@ -42,6 +44,7 @@ namespace
 	bool g_swapchain_occluded = false;
 	UINT g_resize_width = 0;
 	UINT g_resize_height = 0;
+	cygi::Application* g_application = nullptr;
 
 	void CreateRenderTarget()
 	{
@@ -294,6 +297,14 @@ namespace
 
 		switch (message)
 		{
+        case WM_CLOSE:
+            if (g_application) {
+                std::string error;
+                if (!g_application->RequestSafeExit(error))
+                    MessageBoxA(window, error.c_str(), "CyGPUInspector - close deferred", MB_OK | MB_ICONINFORMATION);
+                return 0;
+            }
+            break;
 		case WM_SIZE:
 			if (wparam == SIZE_MINIMIZED)
 				return 0;
@@ -323,6 +334,11 @@ namespace
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 {
+    cygi::ApplicationPaths paths;
+    try { paths = cygi::CurrentApplicationPaths(); }
+    catch (const std::exception& e) { MessageBoxA(nullptr, e.what(), "CyGPUInspector - installation repair", MB_OK | MB_ICONERROR); return 2; }
+    cygi::InstallerService installer(paths.installation);
+    installer.Start();
 	ImGui_ImplWin32_EnableDpiAwareness();
 	std::filesystem::path ui_capture;
 	if (int count = 0; LPWSTR *args = CommandLineToArgvW(GetCommandLineW(), &count))
@@ -367,10 +383,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 	// application however it was started. ImGui keeps the pointer, so the string has to outlive
 	// this scope.
 	static std::string ini_path = [] {
-		wchar_t executable[MAX_PATH] = {};
-		if (GetModuleFileNameW(nullptr, executable, MAX_PATH) == 0)
-			return std::string("CyGPUInspectorApp.ini");
-		return (std::filesystem::path(executable).parent_path() / "CyGPUInspectorApp.ini").string();
+        std::error_code error;
+        std::filesystem::create_directories(cygi::CurrentApplicationPaths().config, error);
+        return (cygi::CurrentApplicationPaths().config / "CyGPUInspectorApp.ini").string();
 	}();
 	io.IniFilename = ini_path.c_str();                  // the layout the user builds is remembered
 	std::string ui_diagnostics;
@@ -401,6 +416,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 	int ui_capture_errors = 0;
 	{
 		cygi::Application application(g_device, g_context);
+        g_application = &application;
+        application.SetInstaller(&installer);
 		application.SetAdapterName(g_adapter_name);
 		logo = LoadLogo(instance, g_device);
 		application.SetLogo(logo);
@@ -419,6 +436,14 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 			for (int i = 1; i < count; ++i)
 			{
 				const std::wstring argument = arguments[i];
+                if (argument == L"--updates") { installer.RequestWindow(); continue; }
+                if (argument == L"--check-updates") { installer.Check(); continue; }
+                if (argument == L"--cy-updated-from" && i + 1 < count) {
+                    const auto from = cymcp::path_utf8(std::filesystem::path(arguments[++i]));
+                    application.SetUpdatedFrom(from);
+                    cyui::notify(("Updated from " + from).c_str(), cyui::Tone::success);
+                    continue;
+                }
                 if(argument==L"--mcp-permission=read-only")application.SetMcpPermission(cygi::McpPermission::read_only);
                 else if(argument==L"--mcp-permission=debug-control")application.SetMcpPermission(cygi::McpPermission::debug_control);
                 else if(argument==L"--mcp-permission=shader-modification")application.SetMcpPermission(cygi::McpPermission::shader_modification);
@@ -549,8 +574,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 		const auto capture_start = previous;
 		int rendered_frames = 0;
 		bool running = true;
+        bool healthy = false, rollback_close_requested = false;
 		while (running)
 		{
+            installer.Tick(healthy);
+            if (auto notice = installer.TakeNotice(); !notice.empty()) cyui::notify(notice.c_str(), cyui::Tone::info);
+            if (installer.ExitRequested() && !rollback_close_requested) {
+                rollback_close_requested = true;
+                PostMessageW(window, WM_CLOSE, 0, 0);
+            }
 			MSG message;
 			while (PeekMessage(&message, nullptr, 0U, 0U, PM_REMOVE))
 			{
@@ -616,10 +648,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 			}
 
 			const HRESULT present = g_swapchain->Present(1, 0);
+            healthy = healthy || present == S_OK;
 			g_swapchain_occluded = present == DXGI_STATUS_OCCLUDED;
 		}
 	}
 
+	g_application = nullptr;
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();

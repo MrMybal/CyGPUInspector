@@ -3,6 +3,8 @@ id: ref-reshadeaddon
 title: Add-on de capture ReShade
 description: Détails techniques : Installer le paquet portable, essayer la démo et connecter un jeu pris en charge.
 section: Référence technique
+previous: installation
+next:
 order: 30
 parent: installation
 sourceRevision: 22525d0fa606

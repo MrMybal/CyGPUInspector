@@ -1,62 +1,30 @@
-# CyGPUInspector 0.5.1
+# CyGPUInspector 0.5.3
 
-[English](VERSION.md) · [README](README.fr.md) · [Version publiée](https://github.com/MrMybal/CyGPUInspector/releases/tag/v0.5.1)
+[English](VERSION.md) · [README](README.fr.md) · [Release](https://github.com/MrMybal/CyGPUInspector/releases/tag/v0.5.3)
 
-**Statut : Alpha — expérimental.** Disponible pour les essais et les retours ; les fonctionnalités
-et la compatibilité peuvent être incomplètes. Ce statut concerne l’application, pas la maturité de ses dépendances.
+**Alpha — expérimental · Windows x64 · 28 novembre 2026.**
 
-## Build publié
+## Distributions
 
-- Version **0.5.1**, publiée le **20 novembre 2026**.
-- **Windows x64**, archive ZIP portable : [télécharger](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.1/CyGPUInspector-0.5.1-win64.zip).
-- [Fichier SHA-256](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.1/CyGPUInspector-0.5.1-win64.zip.sha256).
+- [Installateur Windows hors ligne](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.3/CyGPUInspector-0.5.3-win-x64-setup.exe).
+- [ZIP portable autonome complet](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.3/CyGPUInspector-0.5.3-win-x64-portable.zip).
+- [Manuel anglais/français hors ligne](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.3/CyGPUInspector-Documentation-0.5.3.zip).
+- [Empreintes SHA-256](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.3/SHA256SUMS.txt).
 
-## Changements de la 0.5.1
+## Changements
 
-- CyMCPSDK **0.7.2**, révision `e562c731a146d599e3404718ea8414bb5b96b66d`, inclut les profils
-  d'accès local introduits dans `34d4bca` et est compilé depuis les sources locales figées.
-- Le MCP HTTP local est activé par défaut à `http://127.0.0.1:41823/mcp`. Le panneau MCP permet
-  de désactiver l'endpoint, copier son adresse effective et sélectionner un profil d'accès.
-- **Free** est le défaut : les **111 opérations enregistrées** sont autorisées sans jeton ni
-  confirmation supplémentaire. Les schémas d'arguments et les prérequis métier restent appliqués.
-- **Local contrôlé**, **Jeton seul** et **Protégé** restent disponibles. Les profils contrôlés
-  appliquent le niveau de permission de l'hôte ; les profils avec jeton exigent le jeton de session
-  en mémoire, à copier ou renouveler dans le panneau. Protégé exige jeton et permission métier.
-- Sans choix explicite, la configuration migre vers Free ; profils choisis et préférences sans
-  rapport sont conservés. Les anciens niveaux de permission explicites restent en accès contrôlé.
-- Stdio/CLI et modes du tchat intégré sont conservés. Les appels HTTP passent par le registre
-  partagé et le thread d'interface. Le test d'annulation du tchat attend désormais que son
-  fournisseur local ait reçu la requête avant de l'annuler.
-- Manuel anglais/français actualisé avec **49 sujets par langue**, recherche, images, schémas et
-  références API. [Télécharger le lecteur HTML complet hors ligne](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.1/CyGPUInspector-Documentation-0.5.1.zip).
+CyInstaller 0.1.0 à `410d520` assure installation et mise à jour des deux distributions. Aide > Rechercher des mises à jour et Aide > Ouvrir la fenêtre de mise à jour utilisent le moteur du dossier `_cyinstall/` de cette copie. Le portable conserve la disposition App/Addons/TestWithoutAGame/Unreal, reste autonome après déplacement du dossier entier et préserve réglages, base, profils, captures, images, mods, sauvegardes d’automatisation et historique facultatif sous App/.
 
-CyUI **1.2.0** (`ff023e6`) et CyDoc **0.1.0** (`6ddf9a5`) sont inchangés.
-L'application native, le compagnon et les add-ons sont recompilés. Les binaires existants du
-wrapper Unreal sont réutilisés ; cette publication ne revendique pas de nouvelle compilation Unreal.
-GitHub Pages reste au déploiement précédent : son actualisation exige un workflow manuel explicite.
-Les manuels embarqué et HTML téléchargeable sont à jour. Les fichiers déjà publiés restent inchangés.
+Les mises à jour utilisent `signing.mode: github` : dépôt public configuré, HTTPS et contrôles d’intégrité SHA-256. Aucune signature Ed25519 de release ni signature Authenticode n’est fournie. Enregistrez le travail avant d’accepter une mise à jour. L’application ferme normalement, redémarre avec `--cy-updated-from` si demandé, confirme son bon démarrage et prend en charge le retour arrière d’une version proposé par le moteur.
 
-## Limitations connues
+La release inclut aussi la correction de connexion/reconnexion IPC, CyMCPSDK 0.7.5 (`35d2d4f`), CyUI 1.3.0 (`1e9ed1f`) et CyDoc 0.2.0 (`9837f81`). Le manuel bilingue conserve ses 49 sujets par langue et ses adresses, avec parcours guidés, dépannage clarifié et schémas/graphes accessibles. Les wrappers Unreal existants sont réutilisés ; cette release recompile l’application native, le compagnon et les add-ons, pas les wrappers du moteur Unreal.
 
-- Windows x64 et procédures D3D11/12 prises en charge ; Vulkan et OpenGL ne le sont pas.
-- Aucun rejeu de frame, historique de pixel, débogage pas à pas des shaders ou récupération du HLSL original.
-- Les captures ordinaires enregistrées contiennent les métadonnées, pas les pixels GPU en direct ;
-  l’export profond des buffers est distinct et peut échouer pour certaines ressources.
-- Les passes reconstruites, le code des shaders et les interprétations IA ont leurs limites ; les
-  timings dépendent des événements disponibles, de la capacité des requêtes et du niveau de capture.
-- Le jeu doit accepter ReShade. Aucun contournement d’anti-triche ou d’autres protections n’est fourni.
+## Mettre à jour
 
-Consultez [le dépannage et les limitations](https://mrmybal.github.io/CyGPUInspector/Documentation.html#/fr/troubleshooting)
-et [la référence complète des limites](https://mrmybal.github.io/CyGPUInspector/Documentation.html#/fr/ref-limitations).
+Depuis la 0.5.1 ou une version antérieure, extrayez le nouveau portable dans un répertoire distinct et copiez seulement réglages/données de l’ancien App/ avec une sauvegarde. Ne recopiez ni anciens binaires ni état d’updater. Une installation locale expérimentale Ed25519 0.5.2 ne peut adopter GitHub par mise à jour ordinaire : utilisez une installation neuve distincte et la migration par copie décrite dans [le guide d’intégration](Docs/CyInstaller.md). Gardez l’original jusqu’à validation de la nouvelle copie. Les emplacements de configuration/données gérés restent inchangés.
 
-## Bugs et retours
+## Limites et aide
 
-Consultez
-le [suivi des problèmes](https://github.com/MrMybal/CyGPUInspector/issues) pour les signalements
-actuels et les problèmes reproductibles. Les limitations ci-dessus ne sont pas des tickets de bugs confirmés.
+Windows x64 et parcours D3D11/12 compatibles uniquement ; aucune compilation de l’application pour Linux, Vulkan ou OpenGL. Pas de replay, historique de pixel, exécution pas à pas de shader ou récupération du HLSL original. ReShade doit être accepté par le jeu. Temps, passes reconstruites et interprétations IA dépendent des observations disponibles. Les mises à jour en ligne demandent l’accès aux assets publics ; lecture et analyse hors ligne n’en dépendent pas.
 
-## Mise à jour
-
-Extrayez tout le paquet et préservez préférences, disposition, base des shaders, profils de jeux
-et captures, ainsi que les sauvegardes Automation. L’historique optionnel reste dans Local AppData. Gardez le manuel et les DLL près de l’exécutable, ainsi que toutes les notices de licence.
-Consultez le [guide d’installation](https://mrmybal.github.io/CyGPUInspector/Documentation.html#/fr/installation).
+Voir [le dépannage](https://mrmybal.github.io/CyGPUInspector/manual/Documentation.html#/fr/troubleshooting), [les limites complètes](https://mrmybal.github.io/CyGPUInspector/manual/Documentation.html#/fr/ref-limitations) et [le suivi des problèmes](https://github.com/MrMybal/CyGPUInspector/issues). GitHub Pages reste un déploiement manuel distinct ; utilisez le lecteur courant fourni ou téléchargeable.

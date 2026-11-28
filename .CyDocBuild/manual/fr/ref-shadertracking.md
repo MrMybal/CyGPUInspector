@@ -3,6 +3,8 @@ id: ref-shadertracking
 title: Suivi des shaders
 description: Détails techniques : Rechercher des shaders, examiner les indices et comparer les reconstructions HLSL.
 section: Référence technique
+previous: shaders
+next:
 order: 34
 parent: shaders
 sourceRevision: fd8aba2ca211

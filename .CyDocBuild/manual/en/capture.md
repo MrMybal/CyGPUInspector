@@ -2,9 +2,11 @@
 id: capture
 title: Tracking levels and the capture modes
 description: Choose runtime observation, a saved frame or a bounded deep capture.
-section: User guide
+section: User guide / Capture and inspect
+previous: navigation
+next: timeline
 order: 3
-revision: 7d3d8efcddd1
+revision: 4bfad8708c7b
 ---
 
 # Tracking levels and the capture modes {#tracking-levels-and-the-capture-modes}
@@ -40,7 +42,7 @@ No mode replays rendering commands, gives pixel history, steps through a shader 
 Live observation, a saved single frame and deep buffer export serve different purposes; none replays a frame.
 
 ```diagram
-{"type":"flow","title":"Choose the right capture","nodes":[{"id":"live","label":"Live history","x":0,"y":0,"width":280},{"id":"saved","label":"Saved single frame","x":300,"y":0,"width":280},{"id":"deep","label":"Deep command state","x":600,"y":0,"width":280},{"id":"bounded","label":"Bounded observations","x":0,"y":160,"width":280},{"id":"offline","label":"Offline, no live pixels","x":300,"y":160,"width":280},{"id":"export","label":"Separate PNG / DDS export","x":600,"y":160,"width":280}],"edges":[{"from":"live","to":"bounded"},{"from":"saved","to":"offline"},{"from":"deep","to":"export"}]}
+{"type":"flow","title":"Choose the right capture","nodes":[{"id":"live","label":"Live history","x":0,"y":0,"width":280},{"id":"saved","label":"Saved single frame","x":300,"y":0,"width":280},{"id":"deep","label":"Deep command state","x":600,"y":0,"width":280},{"id":"bounded","label":"Bounded observations","x":0,"y":160,"width":280},{"id":"offline","label":"Offline, no live pixels","x":300,"y":160,"width":280},{"id":"export","label":"Separate PNG / DDS export","x":600,"y":160,"width":280}],"edges":[{"from":"live","to":"bounded"},{"from":"saved","to":"offline"},{"from":"deep","to":"export"}],"description":"Choose live history for recent observations, a saved frame for offline analysis, or deep capture for command state and separately exported pixels."}
 ```
 
 ### Frame inspection {#figure-1}

@@ -2,10 +2,12 @@
 id: resources
 title: Resources, previews and exported images
 description: Preview supported textures, adjust channels and export the right image format.
-section: User guide
+section: User guide / Capture and inspect
+previous: graph
+next: offline
 order: 8
 parent: capture
-revision: abb2846609db
+revision: d89367516003
 ---
 
 # Resources, previews and exported images {#resources-previews-and-exported-images}
@@ -41,5 +43,5 @@ Synthetic resource data and a live shared image. Real previews depend on compati
 Live observation, a saved single frame and deep buffer export serve different purposes; none replays a frame.
 
 ```diagram
-{"type":"flow","title":"Choose the right capture","nodes":[{"id":"live","label":"Live history","x":0,"y":0,"width":280},{"id":"saved","label":"Saved single frame","x":300,"y":0,"width":280},{"id":"deep","label":"Deep command state","x":600,"y":0,"width":280},{"id":"bounded","label":"Bounded observations","x":0,"y":160,"width":280},{"id":"offline","label":"Offline, no live pixels","x":300,"y":160,"width":280},{"id":"export","label":"Separate PNG / DDS export","x":600,"y":160,"width":280}],"edges":[{"from":"live","to":"bounded"},{"from":"saved","to":"offline"},{"from":"deep","to":"export"}]}
+{"type":"flow","title":"Choose the right capture","nodes":[{"id":"live","label":"Live history","x":0,"y":0,"width":280},{"id":"saved","label":"Saved single frame","x":300,"y":0,"width":280},{"id":"deep","label":"Deep command state","x":600,"y":0,"width":280},{"id":"bounded","label":"Bounded observations","x":0,"y":160,"width":280},{"id":"offline","label":"Offline, no live pixels","x":300,"y":160,"width":280},{"id":"export","label":"Separate PNG / DDS export","x":600,"y":160,"width":280}],"edges":[{"from":"live","to":"bounded"},{"from":"saved","to":"offline"},{"from":"deep","to":"export"}],"description":"Choose live history for recent observations, a saved frame for offline analysis, or deep capture for command state and separately exported pixels."}
 ```

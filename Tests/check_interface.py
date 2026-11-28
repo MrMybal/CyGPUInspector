@@ -26,6 +26,8 @@ def main():
     shutil.copytree(root / 'Lang', runtime / 'Lang', dirs_exist_ok=True)
     preferences = runtime / 'CyGPUInspectorApp.settings.json'
     original = json.dumps({'language': 'fr', 'retained_setting': {'keep': True},
+                           'mcp': {'access_profile': 'free', 'profile_explicit': True,
+                                   'enabled': False, 'port': 41879},
                            'appearance': {'theme': 'violet', 'comfortable': False, 'scale': 1.0}})
     preferences.write_text(original, encoding='utf-8')
     startup = subprocess.STARTUPINFO()

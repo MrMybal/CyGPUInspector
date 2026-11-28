@@ -21,6 +21,7 @@ set(CYGI_CORE_SOURCES
     Source/RingBuffer.cpp
     Source/SessionDirectory.cpp
     Source/ControlPipe.cpp
+    Source/ApplicationPaths.cpp
     Source/ShaderBlob.cpp
     Source/Json.cpp
     Source/Localization.cpp

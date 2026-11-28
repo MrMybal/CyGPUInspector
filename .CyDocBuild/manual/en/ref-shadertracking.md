@@ -3,6 +3,8 @@ id: ref-shadertracking
 title: Shader tracking
 description: Technical detail: Search shaders, inspect evidence and compare HLSL reconstructions.
 section: Technical reference
+previous: shaders
+next:
 order: 34
 parent: shaders
 revision: fd8aba2ca211

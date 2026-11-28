@@ -1,10 +1,16 @@
-CyGPUInspector 0.5.1
+CyGPUInspector 0.5.3
 ====================
 
 (English: see START-HERE.txt)
 
-Tout est portable : rien à installer, rien dans la base de registre. Les captures, les images
-enregistrées, les mods, la base de shaders et vos préférences sont écrits à côté de l'exécutable.
+Le mode de mise à jour GitHub utilise HTTPS et SHA-256, sans signature de release ni
+Authenticode. Le ZIP -portable.zip contient son moteur : conservez _cyinstall/ et
+CyInstallerUpdate.exe. Les réglages et données restent sous App/. Déplacez le dossier
+entier, application fermée. Enregistrez le travail avant d’accepter une mise à jour.
+
+Choisissez le setup hors ligne ou le ZIP portable autonome complet. Dans le portable,
+captures, images, mods, base des shaders et préférences restent dans App/, près de
+l’exécutable ; cette copie n’effectue pas d’enregistrement système.
 
 L'interface démarre en anglais. Pour passer en français : menu View > Language > Français.
 
@@ -141,3 +147,10 @@ chargement. Les suppressions de draws, elles, sont immédiates.
 
   - Le HLSL affiché n'est jamais la source d'origine : elle n'existe pas dans un shader compilé.
     Tout est une reconstruction, étiquetée avec le backend qui l'a produite.
+
+
+CYINSTALLER
+-----------
+Le ZIP reste portable. Le setup CyInstaller installe une copie geree distincte,
+avec les preferences et donnees hors du programme. Voir Docs/CyInstaller.md dans
+les sources pour la migration avec sauvegarde et la production locale des mises a jour.

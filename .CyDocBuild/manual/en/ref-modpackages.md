@@ -3,6 +3,8 @@ id: ref-modpackages
 title: Mod packages and injector
 description: Technical detail: Export selected shader changes and apply the package with CyGPUInjector.
 section: Technical reference
+previous: mods
+next:
 order: 29
 parent: mods
 revision: 008dc1a749b7

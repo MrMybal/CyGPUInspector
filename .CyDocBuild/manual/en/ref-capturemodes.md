@@ -3,6 +3,8 @@ id: ref-capturemodes
 title: Capture modes in detail
 description: Technical detail: Choose runtime observation, a saved frame or a bounded deep capture.
 section: Technical reference
+previous: capture
+next:
 order: 20
 parent: capture
 revision: 811e2d3dd206

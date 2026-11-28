@@ -3,6 +3,8 @@ id: ref-translating
 title: Traduire l’interface
 description: Détails techniques : Retrouver les panneaux, suivre les sélections et régler apparence ou langue.
 section: Référence technique
+previous: navigation
+next:
 order: 36
 parent: navigation
 sourceRevision: 6c5e7d61f6e6

@@ -3,6 +3,8 @@ id: ref-gpuprofiling
 title: GPU profiling internals
 description: Technical detail: Read GPU intervals, follow several frames and interpret missing measurements.
 section: Technical reference
+previous: timeline
+next:
 order: 24
 parent: timeline
 revision: 62cd2273ede9

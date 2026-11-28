@@ -2,7 +2,9 @@
 id: automation
 title: Control the application with AI or scripts
 description: Navigate and operate the real application through shared semantic commands.
-section: User guide
+section: User guide / Assistance and automation
+previous: mcp
+next:
 order: 14
 parent: mcp
 revision: f7286812af82

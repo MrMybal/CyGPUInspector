@@ -3,6 +3,8 @@ id: ref-capturemodes
 title: Modes de capture en détail
 description: Détails techniques : Choisir observation en direct, frame sauvegardée ou capture profonde bornée.
 section: Référence technique
+previous: capture
+next:
 order: 20
 parent: capture
 sourceRevision: 811e2d3dd206

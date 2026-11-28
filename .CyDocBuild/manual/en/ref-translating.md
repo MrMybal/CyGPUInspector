@@ -3,6 +3,8 @@ id: ref-translating
 title: Translating the interface
 description: Technical detail: Find panels, follow selections and adjust appearance or language.
 section: Technical reference
+previous: navigation
+next:
 order: 36
 parent: navigation
 revision: 6c5e7d61f6e6

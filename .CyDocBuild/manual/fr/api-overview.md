@@ -3,6 +3,8 @@ id: api-overview
 title: API publique d’intégration
 description: Appeler les exports de capture et lire ou écrire des paquets de mods portables.
 section: Référence développeur
+previous: architecture
+next:
 order: 100
 sourceRevision: 0bc94ada6381
 ---

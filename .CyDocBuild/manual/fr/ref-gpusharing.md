@@ -3,6 +3,8 @@ id: ref-gpusharing
 title: Textures GPU partagées
 description: Détails techniques : Prévisualiser les textures, régler les canaux et exporter le bon format d’image.
 section: Référence technique
+previous: resources
+next:
 order: 25
 parent: resources
 sourceRevision: 6016bb4736a1

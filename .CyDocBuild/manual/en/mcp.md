@@ -2,10 +2,12 @@
 id: mcp
 title: Connect an external agent with MCP
 description: Connect an external agent and choose the tool access allowed by the standalone.
-section: User guide
+section: User guide / Assistance and automation
+previous: ai
+next: automation
 order: 13
 parent: ai
-revision: 98491ad2ba6b
+revision: ced6f1b27f24
 ---
 
 # Connect an external agent with MCP {#connect-an-external-agent-with-mcp}
@@ -60,7 +62,7 @@ Only one proxy can use the pipe at a time. If connection fails, verify the appli
 The [application automation guide](doc:automation) covers the 111 shared operations, including
 connections, layout, settings, previews, notes, HLSL, mods and assistant controls.
 
-CyMCPSDK 0.7.2 now supplies the native registry and stdio transport. No argument still starts
+CyMCPSDK 0.7.5 now supplies the native registry and stdio transport. No argument still starts
 MCP. Use `mcp-compact` for on-demand discovery and private chunked results; keep `mcp` for full
 discovery. Legacy initialization supports 2025-11-25 and 2025-06-18, not 2024-11-05.
 
@@ -89,7 +91,7 @@ never repeat a mutation to recover its output. No filesystem search root is expo
 The built-in assistant’s modes and external MCP access profiles are separate settings; controlled profiles additionally use the host permission level. The standalone enforces both paths.
 
 ```diagram
-{"type":"flow","title":"Two independent permission controls","nodes":[{"id":"assistant","label":"Assistant: Auto / Ask / Full","x":0,"y":0,"width":280},{"id":"host","label":"Standalone permission checks","x":320,"y":0,"width":280},{"id":"mcp","label":"MCP access profiles","x":640,"y":0,"width":280},{"id":"provider","label":"CLI / API provider","x":0,"y":160,"width":280},{"id":"actions","label":"Permitted game / file actions","x":320,"y":160,"width":280}],"edges":[{"from":"assistant","to":"host"},{"from":"mcp","to":"host"},{"from":"assistant","to":"provider"},{"from":"host","to":"actions"}]}
+{"type":"flow","title":"Two independent permission controls","nodes":[{"id":"assistant","label":"Assistant: Auto / Ask / Full","x":0,"y":0,"width":280},{"id":"host","label":"Standalone permission checks","x":320,"y":0,"width":280},{"id":"mcp","label":"MCP access profile","x":640,"y":0,"width":280},{"id":"provider","label":"CLI / API provider","x":0,"y":160,"width":280},{"id":"actions","label":"Permitted game / file actions","x":320,"y":160,"width":280}],"edges":[{"from":"assistant","to":"host"},{"from":"mcp","to":"host"},{"from":"assistant","to":"provider"},{"from":"host","to":"actions"}],"description":"Assistant modes and MCP access profiles are independent. Controlled MCP profiles additionally use a permission level. The standalone enforces both paths."}
 ```
 
 ### Where the data goes {#figure-1}
@@ -97,5 +99,5 @@ The built-in assistant’s modes and external MCP access profiles are separate s
 ReShade loads the observer. The standalone owns analysis, files and permission decisions.
 
 ```diagram
-{"type":"flow","title":"Where the data goes","nodes":[{"id":"game","label":"Game + ReShade","x":0,"y":0,"width":280},{"id":"transport","label":"Shared memory / pipes","x":300,"y":0,"width":280},{"id":"app","label":"Standalone analysis","x":600,"y":0,"width":280},{"id":"files","label":"Captures / profiles / mods","x":600,"y":160,"width":280},{"id":"ai","label":"AI provider / MCP agent","x":300,"y":160,"width":280}],"edges":[{"from":"game","to":"transport"},{"from":"transport","to":"app"},{"from":"app","to":"files"},{"from":"ai","to":"app"}]}
+{"type":"flow","title":"Where the data goes","nodes":[{"id":"game","label":"Game + ReShade","x":0,"y":0,"width":280},{"id":"transport","label":"Shared memory / pipes","x":300,"y":0,"width":280},{"id":"app","label":"Standalone analysis","x":600,"y":0,"width":280},{"id":"files","label":"Captures / profiles / mods","x":600,"y":160,"width":280},{"id":"ai","label":"AI provider / MCP agent","x":300,"y":160,"width":280}],"edges":[{"from":"game","to":"transport","label":"observations"},{"from":"transport","to":"app","label":"inspection"},{"from":"app","to":"files","label":"save"},{"from":"ai","to":"app","label":"permitted tools"}],"description":"The game is observed through ReShade. Shared memory and pipes carry records to the standalone, which saves analysis and mediates assistant requests."}
 ```

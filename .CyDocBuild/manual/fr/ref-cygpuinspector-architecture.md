@@ -3,18 +3,18 @@ id: ref-cygpuinspector-architecture
 title: Architecture du système
 description: Détails techniques : Comprendre les composants et retrouver réglages, captures et travail enregistré.
 section: Référence technique
+previous: architecture
+next:
 order: 21
 parent: architecture
-sourceRevision: 99b13f6fa169
+sourceRevision: 27f4b81e7f72
 ---
 
 # CyGPUInspector — Architecture {#cygpuinspector-architecture}
 
-Version 0.1.0 — document écrit **avant** l'implémentation lourde, comme demandé (§71 du cahier
-des charges). Il est la référence : tout écart d'implémentation doit d'abord être corrigé ici.
+Cette vue d’ensemble présente les composants de capture et d’analyse. Les références par fonction précisent les contrats et limites actuels : [captures](doc:ref-capturemodes), [IPC](doc:ref-ipc), [partage GPU](doc:ref-gpusharing), [MCP](doc:ref-mcp) et [limites](doc:ref-limitations).
 
-Licence du projet : **GPLv3**. Ce choix autorise l'intégration directe de composants GPL
-(décompilateur 3Dmigoto), à condition de conserver copyrights, notices et sources.
+Le projet utilise **GNU AGPL v3 ou ultérieure** ; les composants tiers conservent leurs licences et notices. Consultez [les licences](doc:licenses).
 
 ---
 
@@ -195,7 +195,7 @@ Requêtes sérialisées en structures POD (pas de JSON dans le jeu) :
 
 `Hello` transmet le PID de l'App : indispensable pour `DuplicateHandle` des handles NT (§5).
 
-### 4.4 Robustesse (§66) {#4-4-robustness-66}
+### 4.4 Robustesse {#4-4-robustness-66}
 
 * Chaque canal est indépendant : la mort de l'App ferme le pipe, l'add-on repasse en `Tracking`
   et continue à tourner. Aucun `WaitForSingleObject` infini côté jeu.
@@ -208,7 +208,7 @@ Requêtes sérialisées en structures POD (pas de JSON dans le jeu) :
 
 ---
 
-## 5. Partage GPU des previews (§10, §12) {#5-gpu-sharing-for-previews-10-12}
+## 5. Partage GPU des previews {#5-gpu-sharing-for-previews-10-12}
 
 ```
 Ressource du jeu ──(copy_texture_region sur la queue du jeu)──▶ Texture partagée (RS)
@@ -256,7 +256,7 @@ Toutes les listes de l'UI sont virtualisées (`ImGuiListClipper`) et indexées e
 
 ---
 
-## 7. Frame graph dérivé (§6, §7) {#7-derived-frame-graph-6-7}
+## 7. Frame graph dérivé {#7-derived-frame-graph-6-7}
 
 Aucun jeu ne fournit de noms de passe (cf. `Docs/Research/ReShadeAddonAPI.md` §7). Le graphe est
 donc **reconstruit** en trois étapes :
@@ -283,7 +283,7 @@ d'événement qui l'a produite.
 
 ---
 
-## 8. Profiling GPU (§22–§25) {#8-gpu-profiling-22-25}
+## 8. Profiling GPU {#8-gpu-profiling-22-25}
 
 * `query_heap(timestamp)` alloué par frame en anneau (3 frames en vol), lecture décalée pour ne
   jamais attendre le GPU.
@@ -297,7 +297,7 @@ d'événement qui l'a produite.
 
 ---
 
-## 9. Base persistante (§17, §57, §62, §63) {#9-persistent-database-17-57-62-63}
+## 9. Base persistante {#9-persistent-database-17-57-62-63}
 
 ```
 Database/
@@ -320,7 +320,7 @@ JSON pour ce qui décrit, disque pour les gros blobs : lisible, comparable, rien
 
 ---
 
-## 10. Contrôle runtime (§33–§38) {#10-runtime-control-33-38}
+## 10. Contrôle runtime {#10-runtime-control-33-38}
 
 | Action | Mécanisme |
 |---|---|
@@ -335,7 +335,7 @@ profil du jeu et réappliqué au lancement suivant (§38).
 
 ---
 
-## 11. Standalone — UI (§59–§61) {#11-standalone-the-interface-59-61}
+## 11. Standalone — UI {#11-standalone-the-interface-59-61}
 
 Dear ImGui (docking) sur Win32 + D3D11. Motifs retenus :
 
@@ -354,76 +354,49 @@ le cœur natif). Coût accepté : widgets à écrire nous-mêmes (éditeur de co
 
 ---
 
-## 12. MCP (§48–§53) {#12-mcp-48-53}
+## 12. MCP {#12-mcp-48-53}
 
-`CyGPUInspectorMCP.exe` est un **proxy stdio** : un agent externe le lance, il parle JSON-RPC MCP
-sur stdin/stdout et relaie vers l'App par named pipe `\\.\pipe\CyGPUInspector\app`. L'App reste
-la source de vérité, y compris pour les permissions.
+Le standalone possède l’état du direct et les contrôles d’autorisation. Les clients externes peuvent utiliser HTTP local à `http://127.0.0.1:41823/mcp` ou lancer `CyGPUInspectorMCP.exe` comme proxy stdio. Le proxy relaie vers l’application en cours ; il ne crée pas lui-même une session de capture.
 
-Trois niveaux, `Read Only` par défaut, changeables uniquement dans l'UI de l'App :
-
-| Niveau | Outils ajoutés |
-|---|---|
-| `Read Only` | `get_current_frame`, `list_shaders`, `inspect_shader`, `get_shader_disassembly`, `get_shader_decompiled_hlsl`, `decompile_shader`, `get_shader_draw_calls`, `get_shader_resources`, `get_shader_timing`, `list_resources`, `inspect_resource`, `get_resource_readers`, `get_resource_writers`, `get_frame_graph`, `get_passes`, `inspect_draw`, `inspect_dispatch`, `search_shaders`, `search_resources` |
-| `Debug Control` | `disable_shader`, `enable_shader`, `highlight_shader`, `capture_frame` |
-| `Shader Modification` | `compile_shader`, `replace_shader`, `restore_shader` |
-
-Chaque appel d'un niveau élevé est journalisé et visible dans l'App.
+Le profil d’accès **Libre** par défaut expose les 111 opérations enregistrées sans jeton ni confirmation supplémentaire, avec validation des arguments. Contrôlé local, Jeton seul et Protégé sont des choix distincts. Les profils contrôlés utilisent aussi le niveau d’autorisation de l’hôte. Ces contrôles sont indépendants des modes de l’assistant intégré. Consultez [l’accès et le transport MCP](doc:ref-mcp) et [l’automatisation de l’application](doc:automation).
 
 ---
 
-## 13. IA (§30, §31, §40, §56) {#13-ai-30-31-40-56}
+## 13. IA {#13-ai-30-31-40-56}
 
-L'App n'embarque aucun modèle. Deux chemins :
+L’application n’embarque aucun modèle. [L’assistant intégré](doc:ai) utilise un fournisseur CLI ou HTTP configuré et les outils de l’hôte ; un [agent MCP externe](doc:mcp) conserve sa conversation dans son propre client. Les appels fournisseur tournent sur des workers tandis que le standalone exécute les opérations de l’application.
 
-1. **L'assistant IA intégré** — un panneau de l'App, conçu comme celui de CyRSAssistant : un
-   fournisseur (CLI Codex, CLI Claude Code, API compatible OpenAI ou locale), une boucle bornée où le
-   modèle appelle les outils de CyGPUInspector un par un, trois modes d'autorisation, des
-   autorisations dans le tchat. Ses tâches sur les shaders (nettoyage de HLSL, classification,
-   explication) enregistrent leurs résultats comme annotations. Les appels au fournisseur tournent
-   dans des threads de travail ; les outils tournent sur le thread de l'interface, comme les appels
-   MCP.
-2. **Agent externe via MCP** — l'agent navigue lui-même dans les données depuis sa propre
-   application.
-
-Règles non négociables :
-
-* Toute sortie IA est étiquetée `AI reconstructed` et distinguée de `Decompiler reconstructed`,
-  elles-mêmes distinguées de `Original source` (jamais disponible) — §31.
-* Une classification IA est toujours accompagnée d'une confiance et présentée comme hypothèse,
-  jamais comme fait (§40).
-* L'IA travaille **sur des données concrètes** (désassemblage, bindings, graphe, timings)
-  extraites par l'outil ; le snapshot d'analyse (§56) est le paquet exact qu'on lui donne.
+Lisez provenance et confiance pour interpréter une sortie. Le HLSL décompilé ou nettoyé par IA est une reconstruction, pas la source originale retrouvée. Les classifications suggérées restent des hypothèses tant que shaders, bindings, dépendances et mesures ne les étayent pas. Un snapshot d’analyse regroupe une frame sauvegardée et les analyses déjà disponibles ; il ne termine pas les analyses manquantes et ne lance pas lui-même de modèle. Consultez [le comportement de l’assistant et les données transmises](doc:ref-ai).
 
 ---
 
-## 14. Captures offline (§41–§45) {#14-offline-captures-41-45}
+## 14. Captures offline {#14-offline-captures-41-45}
+
+Une frame sauvegardée est une unité d’analyse autonome contenant métadonnées, événements et bytecode des shaders utilisés. Les fichiers d’état profond facultatifs sont présents lorsque cet état a été capturé :
 
 ```
-Captures/<Game>_2026-09-16_23-45/
-├── frame.json          en-tête, compteurs, versions d'outils
-├── events.bin          flux d'événements de la frame (même format que l'IPC)
-├── shaders/            signatures présentes (référence la base, ne duplique pas les blobs)
-├── resources/          descriptions + previews PNG/DDS exportées
-├── timings/
-├── graph.json          frame graph et graphe de ressources dérivés
-└── analysis/           notes utilisateur et analyses IA
+Captures/<saved-frame>/
+├── capture.json          métadonnées versionnées
+├── events.bin            événements enregistrés
+├── drawstates.bin        état des commandes facultatif
+├── barriers.bin          transitions de ressources facultatives
+└── shaders/
+    └── <signature>.bin   bytecode des shaders utilisés
+
+capture.json : descriptions de frame, ressources et shaders
+events.bin : flux de commandes, sans replay exécutable
+drawstates.bin : bindings et état de pipeline capturés
+barriers.bin : transitions de ressources enregistrées
+shaders/ : le bytecode accompagne la capture
 ```
 
-Le point de conception le plus utile : **le chargement ne désérialise pas dans le modèle**. Il
-reconstruit les mêmes records IPC que l'add-on aurait envoyés et les passe à
-`SessionModel::ApplyRecord`. Une capture ouverte traverse donc exactement le même code qu'une
-session vivante, et il n'y a pas de second désérialiseur à maintenir en phase.
+La réouverture transmet les observations sauvegardées au modèle d’analyse. Graphe dérivé, désassemblage, décompilation et analyses disponibles se consultent sans le jeu. Remplacement en direct et aperçu GPU sont indisponibles ; une frame ordinaire ne contient pas de pixels. Les exports profonds PNG/DDS sont séparés et doivent aussi être copiés si nécessaire.
 
-Une capture ouverte sans jeu donne accès à tout sauf aux actions runtime, qui sont désactivées
-(§43) : le frame graph est reconstruit, les shaders se désassemblent et se décompilent, la
-recherche et le MCP fonctionnent. Seules les previews GPU disparaissent, parce qu'une capture ne
-garde pas de pixels. Deux captures se comparent (§44, §45) : draws, dispatches, événements,
-shaders (par signature, pas par identifiant, qui est local à une session), ressources et temps GPU.
+Comparez les captures par signature de shader plutôt que par identifiant local à la session. Copiez les répertoires complets et conservez les informations de version, sans modifier un manifeste pour forcer le chargement. Consultez [sauvegarde, réouverture et partage](doc:offline) et [les limites des captures](doc:ref-capturemodes).
 
 ---
 
-## 15. Compatibilité et limites assumées (§3) {#15-compatibility-and-accepted-limits-3}
+## 15. Compatibilité et limites assumées {#15-compatibility-and-accepted-limits-3}
 
 * L'outil ne fonctionne **que** là où ReShade fonctionne normalement. Aucun contournement
   d'anti-triche, de protection ou de blocage d'injection n'est développé. Une application qui

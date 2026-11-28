@@ -2,9 +2,11 @@
 id: capture
 title: Niveaux de suivi et modes de capture
 description: Choisir observation en direct, frame sauvegardée ou capture profonde bornée.
-section: Guide utilisateur
+section: Guide utilisateur / Capturer et inspecter
+previous: navigation
+next: timeline
 order: 3
-sourceRevision: 7d3d8efcddd1
+sourceRevision: 4bfad8708c7b
 ---
 
 # Niveaux de suivi et modes de capture {#tracking-levels-and-the-capture-modes}
@@ -40,7 +42,7 @@ Aucun mode ne rejoue les commandes, ne fournit l’historique d’un pixel, ne d
 Observation en direct, sauvegarde d’une frame et export profond des buffers répondent à des besoins différents ; aucun ne rejoue la frame.
 
 ```diagram
-{"type":"flow","title":"Choisir la bonne capture","nodes":[{"id":"live","label":"Historique en direct","x":0,"y":0,"width":280},{"id":"saved","label":"Une frame sauvegardée","x":300,"y":0,"width":280},{"id":"deep","label":"État profond des commandes","x":600,"y":0,"width":280},{"id":"bounded","label":"Observations bornées","x":0,"y":160,"width":280},{"id":"offline","label":"Hors ligne, sans pixels vivants","x":300,"y":160,"width":280},{"id":"export","label":"Export PNG / DDS séparé","x":600,"y":160,"width":280}],"edges":[{"from":"live","to":"bounded"},{"from":"saved","to":"offline"},{"from":"deep","to":"export"}]}
+{"type":"flow","title":"Choisir la bonne capture","nodes":[{"id":"live","label":"Historique en direct","x":0,"y":0,"width":280},{"id":"saved","label":"Une frame sauvegardée","x":300,"y":0,"width":280},{"id":"deep","label":"État profond des commandes","x":600,"y":0,"width":280},{"id":"bounded","label":"Observations bornées","x":0,"y":160,"width":280},{"id":"offline","label":"Hors ligne, sans pixels vivants","x":300,"y":160,"width":280},{"id":"export","label":"Export PNG / DDS séparé","x":600,"y":160,"width":280}],"edges":[{"from":"live","to":"bounded"},{"from":"saved","to":"offline"},{"from":"deep","to":"export"}],"description":"Choisissez le direct pour les observations récentes, une frame sauvegardée pour l’analyse hors ligne ou une capture profonde pour l’état des commandes et les pixels exportés séparément."}
 ```
 
 ### Inspection d’une frame {#figure-1}

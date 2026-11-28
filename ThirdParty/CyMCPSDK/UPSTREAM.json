@@ -1,6 +1,6 @@
 {
-  "version": "0.7.2",
-  "revision": "e562c731a146d599e3404718ea8414bb5b96b66d",
+  "version": "0.7.5",
+  "revision": "35d2d4fd85982d3d0ba278594e85fa37f325b4f2",
   "repository": "https://github.com/MrMybal/CyMCPSDK",
   "modules": [
     "Core",

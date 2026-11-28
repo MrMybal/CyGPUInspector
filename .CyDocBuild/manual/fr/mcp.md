@@ -2,10 +2,12 @@
 id: mcp
 title: Connecter un agent externe avec MCP
 description: Connecter un agent externe et choisir les accès autorisés par le standalone.
-section: Guide utilisateur
+section: Guide utilisateur / Assistance et automatisation
+previous: ai
+next: automation
 order: 13
 parent: ai
-sourceRevision: 98491ad2ba6b
+sourceRevision: ced6f1b27f24
 ---
 
 # Connecter un agent externe avec MCP {#connect-an-external-agent-with-mcp}
@@ -61,7 +63,7 @@ Un seul proxy utilise le pipe à la fois. Si la connexion échoue, vérifiez l�
 Le [guide de pilotage applicatif](doc:automation) décrit les 111 opérations partagées :
 connexions, disposition, réglages, aperçus, notes, HLSL, mods et commandes de l’assistant.
 
-CyMCPSDK 0.7.2 fournit désormais le registre natif et le transport stdio. Sans argument,
+CyMCPSDK 0.7.5 fournit désormais le registre natif et le transport stdio. Sans argument,
 l’exécutable démarre toujours MCP. `mcp-compact` propose la découverte à la demande et des
 résultats privés par morceaux ; `mcp` conserve la découverte complète. L’initialisation accepte
 2025-11-25 et 2025-06-18, pas 2024-11-05.
@@ -92,10 +94,10 @@ dans les fichiers n’est exposé.
 
 ### Deux contrôles d’autorisation indépendants {#figure-0}
 
-Les modes de l’assistant intégré et les niveaux d’outils MCP externes sont des réglages distincts. Le standalone contrôle les deux parcours.
+Les modes de l’assistant intégré et les profils d’accès MCP externes sont indépendants. Les profils MCP contrôlés utilisent aussi un niveau d’autorisation côté hôte. Le standalone contrôle les deux parcours.
 
 ```diagram
-{"type":"flow","title":"Deux contrôles d’autorisation indépendants","nodes":[{"id":"assistant","label":"Assistant : Auto / Demander / Tout","x":0,"y":0,"width":280},{"id":"host","label":"Contrôles dans le standalone","x":320,"y":0,"width":280},{"id":"mcp","label":"Profils d'accès MCP","x":640,"y":0,"width":280},{"id":"provider","label":"Fournisseur CLI / API","x":0,"y":160,"width":280},{"id":"actions","label":"Actions jeu / fichiers autorisées","x":320,"y":160,"width":280}],"edges":[{"from":"assistant","to":"host"},{"from":"mcp","to":"host"},{"from":"assistant","to":"provider"},{"from":"host","to":"actions"}]}
+{"type":"flow","title":"Deux contrôles d’autorisation indépendants","nodes":[{"id":"assistant","label":"Assistant : Auto / Demander / Tout","x":0,"y":0,"width":280},{"id":"host","label":"Contrôles dans le standalone","x":320,"y":0,"width":280},{"id":"mcp","label":"Profil d’accès MCP","x":640,"y":0,"width":280},{"id":"provider","label":"Fournisseur CLI / API","x":0,"y":160,"width":280},{"id":"actions","label":"Actions jeu / fichiers autorisées","x":320,"y":160,"width":280}],"edges":[{"from":"assistant","to":"host"},{"from":"mcp","to":"host"},{"from":"assistant","to":"provider"},{"from":"host","to":"actions"}],"description":"Modes de l’assistant et profils d’accès MCP sont indépendants. Les profils MCP contrôlés utilisent aussi un niveau d’autorisation. Le standalone contrôle les deux parcours."}
 ```
 
 ### Circulation des données {#figure-1}
@@ -103,5 +105,5 @@ Les modes de l’assistant intégré et les niveaux d’outils MCP externes sont
 ReShade charge l’observateur. Le standalone possède l’analyse, les fichiers et les décisions d’autorisation.
 
 ```diagram
-{"type":"flow","title":"Circulation des données","nodes":[{"id":"game","label":"Jeu + ReShade","x":0,"y":0,"width":280},{"id":"transport","label":"Mémoire partagée / pipes","x":300,"y":0,"width":280},{"id":"app","label":"Analyse standalone","x":600,"y":0,"width":280},{"id":"files","label":"Captures / profils / mods","x":600,"y":160,"width":280},{"id":"ai","label":"Fournisseur IA / agent MCP","x":300,"y":160,"width":280}],"edges":[{"from":"game","to":"transport"},{"from":"transport","to":"app"},{"from":"app","to":"files"},{"from":"ai","to":"app"}]}
+{"type":"flow","title":"Circulation des données","nodes":[{"id":"game","label":"Jeu + ReShade","x":0,"y":0,"width":280},{"id":"transport","label":"Mémoire partagée / pipes","x":300,"y":0,"width":280},{"id":"app","label":"Analyse standalone","x":600,"y":0,"width":280},{"id":"files","label":"Captures / profils / mods","x":600,"y":160,"width":280},{"id":"ai","label":"Fournisseur IA / agent MCP","x":300,"y":160,"width":280}],"edges":[{"from":"game","to":"transport","label":"observations"},{"from":"transport","to":"app","label":"inspection"},{"from":"app","to":"files","label":"sauvegarde"},{"from":"ai","to":"app","label":"outils autorisés"}],"description":"ReShade observe le jeu. Mémoire partagée et pipes transmettent les relevés au standalone, qui sauvegarde les analyses et contrôle les demandes des assistants."}
 ```

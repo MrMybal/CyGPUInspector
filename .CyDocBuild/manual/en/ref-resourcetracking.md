@@ -3,6 +3,8 @@ id: ref-resourcetracking
 title: Resource tracking
 description: Technical detail: Preview supported textures, adjust channels and export the right image format.
 section: Technical reference
+previous: resources
+next:
 order: 31
 parent: resources
 revision: 640a42151762

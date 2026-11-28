@@ -3,6 +3,8 @@ id: ref-ipc
 title: IPC and protocol
 description: Technical detail: Understand the components and locate settings, captures and saved work.
 section: Technical reference
+previous: architecture
+next:
 order: 26
 parent: architecture
 revision: 6f1c3983c9ea

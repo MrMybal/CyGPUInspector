@@ -3,6 +3,8 @@ id: ref-ipc
 title: IPC et protocole
 description: Détails techniques : Comprendre les composants et retrouver réglages, captures et travail enregistré.
 section: Référence technique
+previous: architecture
+next:
 order: 26
 parent: architecture
 sourceRevision: 6f1c3983c9ea

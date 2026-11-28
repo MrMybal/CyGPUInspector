@@ -1,5 +1,6 @@
 // Semantic automation runs exclusively on the application's UI thread.
 #include "Application.hpp"
+#include "InstallerService.hpp"
 #include <CyGPUInspectorCore/AutomationTools.hpp>
 #include <CyGPUInspectorCore/Localization.hpp>
 #include <CyGPUInspectorCore/Version.hpp>
@@ -64,6 +65,16 @@ template <size_t N> void Copy(char (&buffer)[N], const std::string &value) {
   std::snprintf(buffer, N, "%s", value.c_str());
 }
 } // namespace
+bool Application::RequestSafeExit(std::string& error) {
+  Json request = Json::Object(), response;
+  request["tool"] = Json(std::string("request_exit"));
+  request["arguments"] = Json::Object();
+  if (!HandleAutomation(request, response) || !response["ok"].AsBool()) {
+    error = response["error"].AsString();
+    return false;
+  }
+  return true;
+}
 bool Application::HandleAutomation(const Json &request, Json &response) {
   const std::string tool = request["tool"].AsString();
   if (!FindAutomationTool(tool))
@@ -109,6 +120,10 @@ bool Application::HandleAutomation(const Json &request, Json &response) {
     if (tool == "get_application_state")
       return finish(
           {{"version", kVersionString},
+           {"updated_from", m_updated_from},
+           {"updates", {{"managed", m_installer && m_installer->Managed()},
+                        {"busy", m_installer && m_installer->Busy()},
+                        {"status", m_installer ? m_installer->Status() : std::string()}}},
            {"mcp", {{"profile", kMcpAccessOptions[static_cast<int>(m_mcp_access.profile)].id},
                     {"http_enabled", m_mcp_access.enabled}, {"port", m_mcp_http.Port()},
                     {"permission", static_cast<int>(m_mcp_access.permission)}}},

@@ -1,7 +1,7 @@
 # Intégration CyUI
 
-Le standalone inclut **CyUI 1.2.0**, révision
-`ff023e646c6a3038b3dfbfd53f6d2b4a2f5955e3`, provenant de
+Le standalone inclut **CyUI 1.3.0**, révision
+`1e9ed1f5fb6981fb54644184766c44a3cb93691e`, provenant de
 [MrMybal/CyUI](https://github.com/MrMybal/CyUI).
 `ThirdParty/CyUI/ORIGIN.txt` décrit le sous-ensemble inclus. Les sources amont
 restent inchangées ; ni téléchargement réseau, ni dépôt voisin, ni runtime CyUI
@@ -101,6 +101,24 @@ et l’absence de chemin vers un dépôt CyUI voisin.
 
 Les notices complètes MIT CyUI/TextEditor et Lexilla/Scintilla/SciTE sont conservées
 dans les deux dossiers de licences de distribution et comparées à leurs sources.
-Le produit reste AGPL-3.0-or-later. Le dépôt CyUI est actuellement privé ; le
+Le produit reste AGPL-3.0-or-later. Le
 [texte MIT inclus](../../LICENCES/CyUI/LICENSE.txt) reste consultable localement,
-avec son [lien amont](https://github.com/MrMybal/CyUI/blob/ff023e646c6a3038b3dfbfd53f6d2b4a2f5955e3/LICENSE).
+avec son [lien amont](https://github.com/MrMybal/CyUI/blob/1e9ed1f5fb6981fb54644184766c44a3cb93691e/LICENSE).
+
+## Migration vers la 1.3.0
+
+Avant : copie embarquée 1.2.0, révision `ff023e646c6a3038b3dfbfd53f6d2b4a2f5955e3`.
+Après : copie embarquée 1.3.0, commit exact `1e9ed1f5fb6981fb54644184766c44a3cb93691e`.
+Les sources proviennent du dépôt officiel, récupéré dans un dossier isolé. Aucun checkout
+partagé ni projet voisin n'a été modifié. La comparaison avec l'archive 1.2.0 a confirmé
+l'absence de patch local dans CyUI ; les adaptateurs de l'application sont conservés.
+L'application conserve ses modules, son instance Dear ImGui et ses formats de préférences.
+Core embarque désormais JetBrains Mono (SIL OFL) ; DocumentViews emploie MD4C (MIT)
+et dépend d'Images, déjà utilisé ici. Les notices correspondantes sont distribuées.
+Les tests d'interface compilent avec `CYUI_VERSION == "1.3.0"` et `CYUI_VERSION_NUM == 10300`.
+L'adaptateur de conversation conserve les messages en lecture seule, invalide l'index virtualisé
+quand l'historique est remplacé et raccorde « Répondre » au brouillon existant, sans envoi automatique.
+
+À discuter séparément : éditeur HLSL paginé, comparaison d'images commune et
+`TranscriptSource`/`messageComposer` (ou ChatUI du SDK). Cette migration n'active pas ces
+nouveaux parcours, ni les modules bureautiques, Terminal, DocumentEditor, audio ou navigateur.

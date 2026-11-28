@@ -3,6 +3,8 @@ id: ref-limitations
 title: Limites détaillées
 description: Détails techniques : Résoudre les problèmes de connexion, timing, aperçu, compilation et aide.
 section: Référence technique
+previous: troubleshooting
+next:
 order: 27
 parent: troubleshooting
 sourceRevision: 88a7e20fb461

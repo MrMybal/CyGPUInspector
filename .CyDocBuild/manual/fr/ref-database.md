@@ -3,6 +3,8 @@ id: ref-database
 title: Base de données et profils
 description: Détails techniques : Reconnaître les shaders connus et conserver noms, tags et modifications voulues.
 section: Référence technique
+previous: profiles
+next:
 order: 22
 parent: profiles
 sourceRevision: 4eceddcd2d10

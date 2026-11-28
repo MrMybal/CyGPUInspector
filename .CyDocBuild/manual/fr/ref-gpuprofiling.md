@@ -3,6 +3,8 @@ id: ref-gpuprofiling
 title: Mécanismes du profilage GPU
 description: Détails techniques : Lire les intervalles GPU, suivre plusieurs frames et interpréter les mesures manquantes.
 section: Référence technique
+previous: timeline
+next:
 order: 24
 parent: timeline
 sourceRevision: 62cd2273ede9

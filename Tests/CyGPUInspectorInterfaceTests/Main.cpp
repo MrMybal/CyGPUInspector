@@ -4,6 +4,7 @@
 #include "App/TimingNavigation.hpp"
 #include "Help/HelpLauncher.hpp"
 #include <cyui/Core.h>
+#include <cyui/CyUI.h>
 #include <cyui/modules/CodeEditor.h>
 #include <cyui/modules/Diagnostics.h>
 #include <cyui/modules/DocumentViews.h>
@@ -18,6 +19,10 @@
 #include <limits>
 #include <fstream>
 #include <chrono>
+#include <string_view>
+
+static_assert(CYUI_VERSION_NUM == 10300);
+static_assert(std::string_view(CYUI_VERSION) == "1.3.0");
 
 namespace
 {
@@ -150,6 +155,12 @@ namespace
 		messages.erase(messages.begin());
 		Frame([&] { cyui::transcript("chat", transcript, messages, {700, 500}); });
 		Check(!transcript.documents.count(91) && transcript.documents.count(92), "conversation eviction drops only the removed message cache");
+		cyui::TranscriptOptions chat_options;
+		messages.front() = {93, "Assistant", "A new retained history", {}, {}, false};
+		chat_options.revision = messages.front().id;
+		Frame([&] { cyui::transcript("chat", transcript, messages, {700, 500}, chat_options); });
+		Check(!transcript.documents.count(92) && transcript.documents.count(93),
+			"replacing a history with the same message count invalidates the virtualized transcript index");
 		cyui::LogBuffer log(2); cyui::LogState logs;
 		log.append(cyui::LogLevel::info, "connected"); log.append(cyui::LogLevel::error, "REFUSED replace_shader");
 		log.append(cyui::LogLevel::warning, "capture requested");
@@ -206,6 +217,7 @@ namespace
 
 int main()
 {
+	std::printf("Using CyUI %s (%d) from the application module targets\n", CYUI_VERSION, CYUI_VERSION_NUM);
 	ImGui::CreateContext(); auto &io = ImGui::GetIO();
 	io.IniFilename = nullptr; io.DisplaySize = {1000, 800}; io.DeltaTime = 1.f / 60;
 	ImGui::GetCurrentContext()->ErrorCallback = [](ImGuiContext *, void *, const char *message) { Check(false, message); };

@@ -13,6 +13,7 @@
 //
 // Copyright (C) 2026 Cyberalien. Licensed under the GNU AGPL v3 or later.
 #include "Application.hpp"
+#include <CyGPUInspectorCore/ApplicationPaths.hpp>
 #include <cyui/Core.h>
 
 #include <CyGPUInspectorCore/Format.hpp>
@@ -40,9 +41,7 @@ namespace cygi
 	{
 		std::filesystem::path ImagesDirectory()
 		{
-			wchar_t executable[MAX_PATH] = {};
-			GetModuleFileNameW(nullptr, executable, MAX_PATH);
-			return std::filesystem::path(executable).parent_path() / "Images";
+			return CurrentApplicationPaths().data / "Images";
 		}
 
 		// A path as UTF-8: std::filesystem::path::string() converts through the ANSI code page, and

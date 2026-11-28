@@ -83,6 +83,8 @@ add_library(CyGPUInspectorImGui STATIC ${CYGI_IMGUI_SOURCES})
 target_include_directories(CyGPUInspectorImGui PUBLIC ${CYGI_THIRDPARTY}/imgui ${CYGI_THIRDPARTY}/imgui/backends)
 set(CYUI_IMGUI_TARGET CyGPUInspectorImGui CACHE STRING "Dear ImGui target for CyUI" FORCE)
 set(CYUI_BUILD_DEMO OFF CACHE BOOL "Build only embedded CyUI modules" FORCE)
+set(CYUI_BUILD_MARKDOWN_DEMO OFF CACHE BOOL "Host supplies its own application" FORCE)
+set(CYUI_BUILD_PORTABLE_DEMO OFF CACHE BOOL "Host supplies its own application" FORCE)
 set(CYUI_BUILD_AUDIO OFF CACHE BOOL "No audio UI in the GPU inspector" FORCE)
 option(CYGI_BUILD_UI_GALLERY "Enable the optional CyUI developer gallery" OFF)
 set(CYUI_BUILD_GALLERY ${CYGI_BUILD_UI_GALLERY} CACHE BOOL "No gallery in the production application" FORCE)
@@ -104,7 +106,7 @@ target_include_directories(CyGPUInspectorApp PRIVATE ${CYGI_THIRDPARTY}/CyDoc)
 
 target_compile_definitions(CyGPUInspectorApp PRIVATE WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
 
-target_link_libraries(CyGPUInspectorApp PRIVATE CyGPUInspectorOperations CyMCP::AI CyMCP::MCP CyGPUInspectorCore CyGPUInspectorDecompiler CyGPUInspectorDatabase
+target_link_libraries(CyGPUInspectorApp PRIVATE CyGPUInspectorInstaller CyGPUInspectorOperations CyMCP::AI CyMCP::MCP CyGPUInspectorCore CyGPUInspectorDecompiler CyGPUInspectorDatabase
     CyUI::Core CyUI::CodeEditor CyUI::Timeline CyUI::Plots CyUI::Images
     CyUI::Inspector CyUI::Diagnostics CyUI::DocumentViews d3d11 dxgi dxguid user32 gdi32 shell32 shlwapi advapi32 ole32 windowscodecs winhttp comdlg32)
 

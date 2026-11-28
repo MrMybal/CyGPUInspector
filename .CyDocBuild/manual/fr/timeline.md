@@ -2,7 +2,9 @@
 id: timeline
 title: Lire les temps GPU et la timeline continue
 description: Lire les intervalles GPU, suivre plusieurs frames et interpréter les mesures manquantes.
-section: Guide utilisateur
+section: Guide utilisateur / Capturer et inspecter
+previous: capture
+next: graph
 order: 4
 parent: capture
 sourceRevision: 20bd508ab5d3

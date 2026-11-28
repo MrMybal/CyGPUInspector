@@ -3,6 +3,8 @@ id: ref-framegraph
 title: Frame graph derivation
 description: Technical detail: Follow passes, resources and commands to investigate a rendering effect.
 section: Technical reference
+previous: graph
+next:
 order: 23
 parent: graph
 revision: dfc104c3e044

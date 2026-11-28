@@ -2,7 +2,9 @@
 //
 // Copyright (C) 2026 Cyberalien. Licensed under the GNU AGPL v3 or later.
 #include "Application.hpp"
+#include "InstallerService.hpp"
 #include <cyui/Core.h>
+#include <cyui/CyUI.h>
 #if defined(CYUI_HAS_GALLERY)
 #include <cyui/Gallery.h>
 #endif
@@ -838,6 +840,12 @@ namespace cygi
 
 		if (ImGui::BeginMenu(TrId("Help")))
 		{
+            if (m_installer) {
+                if (ImGui::MenuItem(TrId("Check for updates"), nullptr, false, !m_installer->Busy())) m_installer->Check();
+                if (ImGui::MenuItem(TrId("Open update window"), nullptr, false, !m_installer->Busy())) m_installer->OpenWindow();
+                if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", m_installer->Status().c_str());
+                ImGui::Separator();
+            }
 			if (ImGui::MenuItem(TrId("User guide")))
 				m_help.Open();
 			if (ImGui::MenuItem(TrId("Help for this view"), "F1"))
@@ -880,8 +888,8 @@ namespace cygi
 		ImGui::Spacing();
 		ImGui::TextUnformatted(Tr("Copyright (C) 2026 Cyberalien"));
 		ImGui::TextUnformatted(Tr("GNU AGPL v3 or later: see LICENSE and THIRD-PARTY.md."));
-		ImGui::TextLinkOpenURL("CyUI 1.2.0 - MIT license",
-			"https://github.com/MrMybal/CyUI/blob/ff023e646c6a3038b3dfbfd53f6d2b4a2f5955e3/LICENSE");
+		ImGui::TextLinkOpenURL("CyUI " CYUI_VERSION " - MIT license",
+			"https://github.com/MrMybal/CyUI/blob/1e9ed1f5fb6981fb54644184766c44a3cb93691e/LICENSE");
 		cyui::tooltip("Full license included in LICENCES/CyUI/LICENSE.txt.");
 		ImGui::EndGroup();
 		ImGui::End();

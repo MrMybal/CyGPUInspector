@@ -2,7 +2,9 @@
 id: shortcuts
 title: Référence clavier et navigation
 description: Choisir le bon raccourci selon l’éditeur actif ou l’espace de travail.
-section: Guide utilisateur
+section: Guide utilisateur / Premiers pas
+previous: navigation
+next:
 order: 16
 parent: navigation
 sourceRevision: e26095751dab

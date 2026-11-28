@@ -2,7 +2,9 @@
 id: shortcuts
 title: Keyboard and navigation reference
 description: Choose the right keyboard shortcut for the focused editor or workspace.
-section: User guide
+section: User guide / Getting started
+previous: navigation
+next:
 order: 16
 parent: navigation
 revision: e26095751dab

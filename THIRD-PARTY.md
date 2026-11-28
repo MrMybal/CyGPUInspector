@@ -11,7 +11,9 @@ and an AGPL v3 work to be linked into a single one.
 |---|---|---|---|---|
 | **ReShade SDK** (headers only) | 6.8.x, API 20 | BSD-3-Clause | the add-on | `ThirdParty/reshade/` |
 | **Dear ImGui** (docking) | 1.93 WIP | MIT | the standalone | `ThirdParty/imgui/` |
-| **CyUI** | 1.2.0, revision `ff023e6` | MIT | selected standalone modules; uses the same ImGui instance | `ThirdParty/CyUI/` |
+| **CyUI** | 1.3.0, revision `1e9ed1f` | MIT | selected standalone modules; uses the same ImGui instance | `ThirdParty/CyUI/` |
+| **JetBrains Mono** | 2.304 | OFL-1.1 | code font embedded by CyUI Core | `ThirdParty/CyUI/third_party/jetbrains-mono/` |
+| **MD4C** | commit `f9e5eb2`, CyUI adaptations | MIT | native Markdown parser in DocumentViews | `ThirdParty/CyUI/third_party/md4c/` |
 | **Dear ImGui** (headers only) | 1.92.5 | MIT | the add-on overlay, matching ReShade's own version | `ThirdParty/reshade_imgui/` |
 | **ImGuiColorTextEdit** | CyUI pinned and patched snapshot (`VERSION.json`) | MIT | shared CodeEditor backend: undo, find, wrapping, compiler markers | `ThirdParty/CyUI/third_party/texteditor/` |
 | **Lexilla** | `e675376` | permissive (Neil Hodgson and contributors) | shared Code syntax engines | `ThirdParty/CyUI/third_party/lexilla/` |
@@ -131,14 +133,22 @@ CodeEditor, Diagnostics and DocumentViews are selected. Audio, Gallery, CEF,
 ImGuizmo and the bundled ImGui are not linked. The earlier standalone
 `ThirdParty/ImGuiColorTextEdit` copy has been removed in favor of CyUI's backend.
 
-CyUI is distributed under the MIT license. Its [upstream license](https://github.com/MrMybal/CyUI/blob/ff023e646c6a3038b3dfbfd53f6d2b4a2f5955e3/LICENSE)
-is in a currently private repository; the complete license is included in
+CyUI is distributed under the MIT license. Its [upstream license](https://github.com/MrMybal/CyUI/blob/1e9ed1f5fb6981fb54644184766c44a3cb93691e/LICENSE)
+is pinned to the selected revision; the complete license is included in
 `LICENCES/CyUI/LICENSE.txt` and in every release archive.
 
 ## CyDoc offline documentation
 
-The local reader uses CyDoc 0.1.0 (MIT), pinned to revision `6ddf9a5`.
-Only its image reader is distributed; no Three.js or 3D runtime is included.
+The local reader uses CyDoc 0.2.0 (MIT), pinned to revision `9837f81`.
+Its image and graph readers are distributed; static diagrams need no module. No Three.js or 3D runtime is included.
 Full CyDoc, marked, PrismJS and esbuild notices are preserved under
 `LICENCES/CyDoc/` and in the exported reader. Node.js and these generation
 tools are build dependencies, not an installed reader service.
+
+## CyMCPSDK and HTTP transport
+
+CyMCPSDK 0.7.5 is built from source revision `35d2d4fd85982d3d0ba278594e85fa37f325b4f2`
+(MIT). The pinned source snapshot and notices are in `ThirdParty/CyMCPSDK`.
+libcurl 8.23.0 is built statically from sources with Windows Schannel; source URL and archive
+SHA-256 are recorded in `ThirdParty/curl/UPSTREAM.json`, with the complete curl license in
+`ThirdParty/curl/COPYING`. These notices are included in local packages.

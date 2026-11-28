@@ -2,6 +2,46 @@
 
 [English](VERSION.md) · [Manuel](Documentation/Documentation.html#/fr/overview)
 
+## 0.7.5 — Chat Lab en fenêtre sous Linux
+
+- Ajouter des annonces d’identité MCP locales optionnelles et des sondes bornées modernes/historiques,
+  avec profils protégés, réponses JSON/SSE et inventaire des écouteurs Windows.
+- Chat Lab et l’exemple HTTP sans interface publient leur nom et leur version pour les hubs locaux.
+
+- Compiler Chat Lab en fenêtre sous Linux avec SDL3 3.4+, en partageant la logique de
+  l’exemple Windows, les réglages fournisseurs, les commandes MCP local et le journal.
+- Ajouter un script Linux de compilation, tests et paquetage. SDL3 reste indépendant
+  du SDK et du module ChatUI réutilisable.
+
+## 0.7.4 — Transport HTTP commun avec libcurl
+
+- Utiliser libcurl pour les clients HTTP(S) Windows, Linux et macOS.
+- Exporter la dépendance libcurl pour les consommateurs du SDK installé. L’hôte fournit ses
+  fichiers de développement et son backend TLS via `CURL::libcurl`.
+- Accepter `CURL_ROOT` ou `CMAKE_PREFIX_PATH` pour les installations personnalisées et
+  `-CurlRoot` dans le script de compilation de l’exemple Windows.
+- Préserver l’identification du client, les corps de requête binaires et les délais longs
+  avec le transport commun. Inclure la licence curl dans les installations du SDK.
+
+## 0.7.3 — ChatUI
+
+- Compiler le module optionnel `CyMCP::ChatUI` avec CyUI `14e1c6f` ou une révision ultérieure pour
+  corriger la sélection du texte et le retour à la ligne près de la barre de défilement.
+  Recompiler le SDK et l’application hôte avec la même révision de CyUI.
+- Chat Lab regroupe ses réglages du serveur dans l’onglet **MCP local**.
+
+## 0.7.2 — Profils d’accès MCP local
+
+- Choisir entre Free, Local contrôlé, Jeton seul et Protégé indépendamment des droits du fournisseur IA.
+- Chat Lab sélectionne Free en l’absence de configuration `app_commands`. Les sections existantes
+  gardent leurs réglages. Pour passer en Free dans une configuration existante, définir `access_profile` à `free`.
+- L’hôte peut exposer MCP et les commandes SDK sur `127.0.0.1` sans jeton. Dans Chat Lab, un `mcp_port`
+  fixe permet de réutiliser la même adresse. Voir la [configuration de Chat Lab](Documentation/Documentation.html#/fr/chat-lab).
+
+## 0.7.1 — Intégration hôte
+
+Validation de schémas déléguée explicitement au validateur hôte ; authentification HTTP par callback avec principal opaque et limite de requête explicite ; présentation du texte MCP adaptable sans changer structuredContent. Les politiques et schémas par défaut restent stricts.
+
 ## 0.7.0 — En développement
 
 - Ajouter le stockage temporaire privé sur disque, les producteurs progressifs, les quotas
@@ -92,7 +132,7 @@
 
 - Le test du cœur compile avec GCC 15.2. Le stockage de conversation reconnaît les alias système
   des dossiers temporaires de macOS. La validation sur une machine macOS reste à effectuer.
-  L'exemple graphique utilise Win32/DX11.
+  L’exemple graphique utilise Win32/DX11 sous Windows et SDL3 sous Linux.
 - La disponibilité d'un fournisseur dépend de la version du CLI/API, du compte et du modèle choisi.
   La présence d'un profil ne garantit pas l'authentification auprès de chaque service.
 

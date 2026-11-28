@@ -15,7 +15,7 @@ if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('Documenta
 const sha = data => createHash('sha256').update(data).digest('hex');
 const read = file => fs.readFile(path.join(workspace,file),'utf8');
 const origin = JSON.parse(await read('vendor/ORIGIN.json'));
-if (sha(await fs.readFile(path.join(workspace,'vendor/cydoc-0.1.0.tgz'))) !== origin.sha256) throw new Error('CyDoc archive differs from its pinned provenance');
+if (origin.archive !== `cydoc-${origin.version}.tgz` || sha(await fs.readFile(path.join(workspace,'vendor',origin.archive))) !== origin.sha256) throw new Error('CyDoc archive differs from its pinned provenance');
 const config = JSON.parse(await read('cydoc.config.json'));
 const versionHeader = 'CyGPUInspectorCore/Include/CyGPUInspectorCore/Version.hpp';
 const version = (await fs.readFile(path.join(root,versionHeader),'utf8')).match(/CYGI_VERSION_STRING "([^"]+)"/)[1];
@@ -38,7 +38,9 @@ if (!args.includes('--check') && old?.inputFingerprint===fingerprint && (await P
 }
 const require = createRequire(path.join(workspace,'package.json'));
 const packageRoot = path.join(workspace,'node_modules/cydoc');
-const cli = path.join(packageRoot,JSON.parse(await fs.readFile(path.join(packageRoot,'package.json'),'utf8')).bin.cydoc);
+const installed = JSON.parse(await fs.readFile(path.join(packageRoot,'package.json'),'utf8'));
+if (installed.version !== origin.version) throw new Error('Run npm --prefix .CyDocBuild ci to install the pinned CyDoc version');
+const cli = path.join(packageRoot,installed.bin.cydoc);
 const { importApi } = await import('cydoc/api-import');
 const { readFrontmatter } = await import('cydoc/compiler');
 for(const filename of await fs.readdir(path.join(workspace,'manual/en'))) {
@@ -60,7 +62,7 @@ const imported = await importApi(config.apiImports,{base:workspace,locales:confi
 for (const page of imported) {
  const original = imported.find(p=>p.id===page.id&&p.locale==='en');
  const revision=sha(original.markdown).slice(0,12);
- const front=`---\nid: ${page.id}\ntitle: ${page.title}\ndescription: ${page.locale==='fr'?'Paramètres, résultat et appels associés.':'Parameters, result and related calls.'}\nsection: ${page.locale==='fr'?'Référence développeur':'Developer reference'}\nparent: api-overview\nkind: api\norder: 110\n${page.locale==='fr'?'sourceRevision':'revision'}: ${revision}\n---\n\n`;
+ const front=`---\nid: ${page.id}\ntitle: ${page.title}\ndescription: ${page.locale==='fr'?'Paramètres, résultat et appels associés.':'Parameters, result and related calls.'}\nsection: ${page.locale==='fr'?'Référence développeur':'Developer reference'}\nparent: api-overview\nprevious: api-overview\nnext:\nkind: api\norder: 110\n${page.locale==='fr'?'sourceRevision':'revision'}: ${revision}\n---\n\n`;
  await fs.writeFile(path.join(prepared,'manual',page.locale,page.id+'.md'),front+page.markdown);
 }
 const preparedConfig={...config,version,apiImports:[],content:'manual',assets:path.join(workspace,'assets'),out:'../Documentation'};

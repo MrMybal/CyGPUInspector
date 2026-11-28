@@ -3,6 +3,8 @@ id: ref-shaderreplacement
 title: Shader replacement
 description: Technical detail: Edit and compile HLSL, apply a live replacement, then restore the original.
 section: Technical reference
+previous: hlsl
+next:
 order: 33
 parent: hlsl
 revision: 874ef26d8cbf

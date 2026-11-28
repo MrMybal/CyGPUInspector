@@ -3,6 +3,8 @@ id: ref-framegraph
 title: Construction du graphe
 description: Détails techniques : Suivre passes, ressources et commandes pour examiner un effet de rendu.
 section: Référence technique
+previous: graph
+next:
 order: 23
 parent: graph
 sourceRevision: dfc104c3e044

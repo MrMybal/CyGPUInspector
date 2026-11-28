@@ -27,11 +27,15 @@ bool McpHttpHost::Start(const McpAccessConfig& config, const std::string& token,
         }, std::move(policy));
         mcp_ = std::make_unique<cymcp::McpServer>(*registry_, "CyGPUInspector");
         auto endpoint = [this](const auto& json, const auto& ctx) { return mcp_->handle(json, ctx); };
-        if (access.require_token)
-            http_ = std::make_unique<cymcp::LocalHttpServer>(token, endpoint);
-        else
-            http_ = std::make_unique<cymcp::LocalHttpServer>(
-                cymcp::LocalHttpServer::UnauthenticatedLoopback{}, endpoint);
+        cymcp::LocalMcpEndpoint advertisement;
+        advertisement.name = "CyGPUInspector";
+        advertisement.version = cymcp::version; // Same version as MCP serverInfo.
+        advertisement.requires_token = [required = access.require_token] { return required; };
+        advertisement.handler = endpoint; // Tokenless access applies only to /mcp, never /v1.
+        advertisement.enabled = [enabled = config.enabled] { return enabled; };
+        http_ = std::make_unique<cymcp::LocalHttpServer>(
+            token.empty() ? cymcp::random_token(32) : token, endpoint,
+            4, cymcp::provider_message_limit, std::move(advertisement));
         stopping_ = false;
         port_ = http_->start(config.port);
         return true;

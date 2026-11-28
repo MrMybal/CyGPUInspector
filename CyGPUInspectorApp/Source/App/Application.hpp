@@ -43,6 +43,7 @@
 
 namespace cygi
 {
+	class InstallerService;
 	class Application
 	{
 	public:
@@ -57,6 +58,9 @@ namespace cygi
         void StartMcp();
 
         bool WantsExit() const { return m_wants_exit; }
+        bool RequestSafeExit(std::string& error);
+        void SetInstaller(InstallerService* installer) { m_installer = installer; }
+        void SetUpdatedFrom(std::string version) { m_updated_from = std::move(version); }
 
 		// Attaches to a running session without waiting for a click. `process_id` of 0 means "the
 		// only one there is", and it refuses rather than guessing when several are running. It
@@ -502,6 +506,8 @@ namespace cygi
 		std::string m_help_context = "welcome";
 		ID3D11ShaderResourceView *m_logo = nullptr;
 		bool m_wants_exit = false;
+		std::string m_updated_from;
+		InstallerService* m_installer = nullptr;
 		std::string m_status;
 	};
 }

@@ -2,6 +2,7 @@
 //
 // Copyright (C) 2026 Cyberalien. Licensed under the GNU AGPL v3 or later.
 #include "CyGPUInspectorDatabase/ShaderStore.hpp"
+#include <CyGPUInspectorCore/ApplicationPaths.hpp>
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -44,7 +45,7 @@ namespace cygi
 
 	ShaderStore::ShaderStore(std::filesystem::path root)
 	{
-		m_root = root.empty() ? ExecutableDirectory() / "Database" : std::move(root);
+		m_root = root.empty() ? CurrentApplicationPaths().data / "Database" : std::move(root);
 
 		std::error_code error;
 		std::filesystem::create_directories(m_root / "shaders", error);

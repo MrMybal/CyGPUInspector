@@ -3,16 +3,18 @@ id: ref-standaloneapp
 title: Référence complète du standalone
 description: Détails techniques : Retrouver les panneaux, suivre les sélections et régler apparence ou langue.
 section: Référence technique
+previous: navigation
+next:
 order: 35
 parent: navigation
-sourceRevision: 7f71d802088a
+sourceRevision: 68d33a732ee2
 ---
 
 # CyGPUInspectorApp — le standalone {#cygpuinspectorapp-the-standalone}
 
 ## Apparence et navigation {#appearance-and-navigation}
 
-L’interface utilise **CyUI 1.2.0**, inclus dans le projet avec le Dear ImGui existant.
+L’interface utilise **CyUI 1.3.0**, inclus dans le projet avec le Dear ImGui existant.
 Le thème bleu **Navy** est choisi par défaut. **Affichage > Apparence** permet de
 changer de thème, de densité et de taille d’affichage (85 à 175 %). Ces préférences
 s’ajoutent au fichier de réglages existant, sans remplacer la langue ni les paramètres
@@ -40,6 +42,9 @@ schémas sont compilés en SVG accessibles. Le dossier `Documentation/` est rech
 du dossier de travail. Un navigateur moderne est requis ; aucun jeu, réseau, moteur
 de navigateur embarqué, Node.js ou compte fournisseur n’est nécessaire à la lecture.
 Le manuel distribué comprend les éditions anglaise et française complètes. Une image absente laisse l’article lisible.
+
+
+CyDoc 0.2.0 ajoute fil d’Ariane, parcours Précédent/Suivant, recherche par section, mode lecture et agrandissement des schémas avec alternative textuelle. L’exemple de dépendances du manuel offre un graphe interactif et une vue textuelle avec recherche.
 
 Pour un rendu scripté, utilisez `--help-language=en` (ou `fr`) puis
 `--help-topic=welcome`, `capture`, `hlsl` ou un autre ID stable du manifeste.

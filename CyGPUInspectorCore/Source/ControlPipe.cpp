@@ -357,9 +357,18 @@ namespace cygi
 				FILE_FLAG_OVERLAPPED, nullptr);
 			if (pipe != INVALID_HANDLE_VALUE)
 				break;
-			if (GetLastError() != ERROR_PIPE_BUSY || GetTickCount64() > deadline)
+			const DWORD error = GetLastError();
+			const ULONGLONG now = GetTickCount64();
+			if ((error != ERROR_PIPE_BUSY && error != ERROR_FILE_NOT_FOUND) || now >= deadline)
 				return false;
-			WaitNamedPipeA(pipe_name, 100);
+			const DWORD remaining = static_cast<DWORD>(deadline - now);
+			// Start() launches a worker; publication of the session can precede creation of
+			// its pipe. The same gap occurs while a disconnected server rearms. WaitNamedPipe
+			// returns immediately when no instance exists, so missing endpoints need a bounded sleep.
+			if (error == ERROR_FILE_NOT_FOUND)
+				Sleep(remaining < 10 ? remaining : 10);
+			else
+				WaitNamedPipeA(pipe_name, remaining < 100 ? remaining : 100);
 		}
 
 		DWORD mode = PIPE_READMODE_MESSAGE;

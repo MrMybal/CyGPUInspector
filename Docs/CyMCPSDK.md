@@ -1,12 +1,13 @@
 # CyMCPSDK integration
 
-CyGPUInspector builds CyMCPSDK **0.7.2**, source revision
-`e562c731a146d599e3404718ea8414bb5b96b66d`, from source. `CYGI_CYMCPSDK_SOURCE_DIR` can select a local checkout; the default is the identical
+CyGPUInspector builds CyMCPSDK **0.7.5**, source revision
+`35d2d4fd85982d3d0ba278594e85fa37f325b4f2`, from source. `CYGI_CYMCPSDK_SOURCE_DIR` can select a local checkout; the default is the identical
 pinned snapshot in `ThirdParty/CyMCPSDK`. No prebuilt SDK library is used.
+The vendored headers and sources are byte-identical to that revision.
 Targets: Core, Platform, Http, MCP, AI. Local is unnecessary: existing local model services use
-HTTP; no engine, model downloader or GPU runtime is bundled. ChatUI requires CyUI's newer
-`TranscriptSource`/`messageComposer` API, absent from this application's CyUI 1.2.0. The host
-therefore retains its panel and uses Conversation, including streamed text and cancellation.
+HTTP; no engine, model downloader or GPU runtime is bundled. The host retains its existing chat panel and Conversation integration, including streamed text
+and cancellation. CyUI 1.3.0 now provides `TranscriptSource`/`messageComposer`; adopting the
+SDK ChatUI renderer remains separate work from this dependency migration.
 CyToolsCore is absent; there are no CyToolsCore jobs or databases to migrate.
 The Unreal capture plugin continues to use the existing capture add-on ABI, not an AI SDK.
 
@@ -110,6 +111,9 @@ needed by this inspector. Existing provider/model selection stays explicit.
 
 Use the application's normal CMake build with Visual Studio 2022 x64. SDK targets require
 C++20; the capture core/add-ons retain their separate build boundary. No prebuilt SDK is used.
+libcurl 8.23.0 is also compiled as a static library with Windows Schannel for HTTPS.
+`cmake/Curl.cmake` prefers the SDK sibling source cache or `CYGI_CURL_SOURCE_DIR`;
+otherwise it downloads the pinned curl source ZIP and verifies SHA-256. No curl DLL is required.
 `Tools/package_release.py` copies and validates the complete SDK/dependency licenses and
 provenance in the actual archive. Private histories, configuration and logs are never copied.
 The normal CyDoc generation includes the EN/FR command guide and preserves offline use.
@@ -119,7 +123,8 @@ The normal CyDoc generation includes the EN/FR command guide and preserves offli
 The standalone's MCP panel enables/disables local HTTP, displays and copies its address, selects
 Free / Local controlled / Token only / Protected, and copies or rotates the session token.
 The default endpoint is `http://127.0.0.1:41823/mcp`. Free uses `LocalAccessProfile::free`,
-`LocalHttpServer::UnauthenticatedLoopback` and `Policy::allow_all()` for all 111 operations.
+a separate `LocalMcpEndpoint::handler` and `Policy::allow_all()` for all 111 operations on `/mcp`.
+The ordinary `/v1` route always retains Bearer authentication, including in Free.
 Schema validation and business prerequisites remain active. HTTP workers enqueue work to the UI thread.
 Stopping or changing the server cancels pending work before releasing application state.
 
@@ -132,15 +137,44 @@ written into preferences or returned by tools. Protected requires both a token a
 Token only requires the token but allows all registered operations. The existing stdio/CLI transport
 uses the profile's operation controls, while token authentication belongs to HTTP.
 
+The existing HTTP server publishes `GET /.well-known/cymcp` without credentials in every
+enabled profile. The exact fields are `protocol: "mcp"`, `path: "/mcp"`,
+`name: "CyGPUInspector"`, `version: "0.7.5"` (the MCP serverInfo version), and
+`requiresToken` derived from the active profile. Responses are `Cache-Control: no-store`
+and contain no tokens, arguments or tool catalogue. Disabling local HTTP removes the listener
+and the advertisement. Profile changes restart the server, updating discovery and authentication
+together. The application does not scan ports; CyMCPHub owns port discovery and calls the SDK
+`probe_local_mcp` to identify both Free and protected instances.
+
 Build from a local SDK checkout:
 
 ```powershell
-cmake -S . -B build/Native-Release -DCMAKE_BUILD_TYPE=Release -DCYGI_CYMCPSDK_SOURCE_DIR=D:/_Project/CyMCPSDK
+cmake -S . -B build/Native-Release -DCMAKE_BUILD_TYPE=Release -DCYGI_CYMCPSDK_SOURCE_DIR=ThirdParty/CyMCPSDK
 cmake --build build/Native-Release --target CyGPUInspectorApp CyGPUInspectorMCP CyGPUInspectorLocalMcpTests
 ctest --test-dir build/Native-Release --output-on-failure
-python Tests/test_local_mcp_live.py --runtime build/local-mcp-live
+python Tests/test_local_mcp_live.py --runtime build/local-mcp-live --hub C:/Tools/CyMCPHubMcp.exe
 python Tests/test_automation_live.py --runtime build/automation-live
 ```
 
 Run the local acceptance tests sequentially: they own the application's fixed companion pipe.
 They use isolated runtime copies and a synthetic provider, without paid AI accounts or GitHub workflows.
+
+### Initial local validation of 0.7.5
+
+- Full Release build: application, companion, SDK Core/Platform/Http/MCP/AI and static curl.
+- All 61 vendored SDK source/provenance files except the host's `UPSTREAM.json` match the local
+  checkout byte for byte at `35d2d4fd85982d3d0ba278594e85fa37f325b4f2`.
+- CTest: 7/7 passed. The first run could not attach the IPC control pipe; a complete rerun
+  passed without changing IPC code. MCP tests cover valid/invalid tokens, all four policies,
+  exact public metadata, `probe_local_mcp`, `/v1` authentication and schema rejection.
+- Real application MCP acceptance: 57 checks passed, including URL-only SDK calls, CLI reads
+  and writes, retained preferences, disabled/unknown profiles and protected advertisements.
+- CyMCPHub's actual port scan identified Free as `verified` and Protected as
+  `authentication_required`, both named CyGPUInspector with server version 0.7.5.
+- Real application automation: 27 checks passed, including HLSL compilation, shader changes,
+  capture round trips, preview export, chat tool calls, streaming cancellation and recovery.
+- Delivery notices/manual regression tests: 13 passed. No GitHub workflow was used.
+
+Validation used the synthetic producer and a loopback AI API. A running game and external
+provider accounts were not exercised. The IPC startup failure was subsequently reproduced
+with a delayed endpoint and fixed in 0.5.2; see [CyInstaller and stability validation](CyInstaller.md).

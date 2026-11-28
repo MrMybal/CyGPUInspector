@@ -3,6 +3,8 @@ id: ref-database
 title: Database and profiles
 description: Technical detail: Recognise known shaders and preserve names, tags and intentional changes.
 section: Technical reference
+previous: profiles
+next:
 order: 22
 parent: profiles
 revision: 4eceddcd2d10

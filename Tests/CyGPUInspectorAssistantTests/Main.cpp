@@ -31,6 +31,7 @@
 #include <cstdlib>
 #include <deque>
 #include <functional>
+#include <fstream>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -63,6 +64,43 @@ namespace
 			std::printf("  FAIL  %s\n        expected %s\n        actual   %s\n", what, expected.c_str(), actual.c_str());
 		}
 	}
+
+    // Own a newly created scratch directory beside the test executable, never in the user's
+    // shared Temp folder. SDK checkpoints protect this directory for the current Windows account.
+    // Declare before providers/futures so they release their files before this guard removes them.
+    class TestHistoryDirectory {
+        std::filesystem::path m_root, m_path;
+    public:
+        explicit TestHistoryDirectory(const std::filesystem::path& root)
+            : m_root(std::filesystem::weakly_canonical(std::filesystem::absolute(root))) {
+            m_path = m_root / ("CyGPUInspector-sdk-test-" + std::to_string(GetCurrentProcessId()) +
+                "-" + std::to_string(GetTickCount64()));
+            if (m_path.parent_path() != m_root || !std::filesystem::create_directory(m_path))
+                throw std::runtime_error("Cannot create owned assistant-test scratch directory");
+        }
+        TestHistoryDirectory(const TestHistoryDirectory&) = delete;
+        TestHistoryDirectory& operator=(const TestHistoryDirectory&) = delete;
+        ~TestHistoryDirectory() {
+            std::error_code error;
+            if (m_path.parent_path() == m_root)
+                std::filesystem::remove_all(m_path, error);
+            Check(!error, "test history scratch directory is cleaned up");
+        }
+        const std::filesystem::path& Path() const { return m_path; }
+    };
+
+    void TestHistoryCleanup(const std::filesystem::path& root) {
+        std::filesystem::path created;
+        try {
+            TestHistoryDirectory history(root);
+            created = history.Path();
+            cymcp::private_directory(created);
+            std::ofstream(created / "synthetic-history.json") << "{\"model\":\"test-model\"}";
+            throw std::runtime_error("Simulated test failure");
+        } catch (const std::runtime_error&) {}
+        Check(!created.empty() && !std::filesystem::exists(created),
+              "private test history is removed when a test throws");
+    }
 
 	Json Parse(const std::string &text)
 	{
@@ -507,9 +545,10 @@ namespace
 		Check(provider.systems.back().find("Français (fr)") != std::string::npos, "and is asked in the interface language");
 	}
 
-    void TestHttp(FakeApi &api, const char* companion=nullptr) {
+    void TestHttp(FakeApi &api, const std::filesystem::path& scratch_root, const char* companion=nullptr) {
         std::printf("SDK HTTP start\n");
-        ProviderConfig config;config.kind=ProviderKind::local_api;config.endpoint=api.Url();config.model="test-model";config.deferred_tools=false;config.remember_history=true;config.history_directory=std::filesystem::temp_directory_path()/("CyGPUInspector-sdk-test-"+std::to_string(GetCurrentProcessId()));
+        TestHistoryDirectory history(scratch_root);
+        ProviderConfig config;config.kind=ProviderKind::local_api;config.endpoint=api.Url();config.model="test-model";config.deferred_tools=false;config.remember_history=true;config.history_directory=history.Path();
         auto provider=CreateProvider(config);Cancellation cancel;
         try{provider->Check(cancel);}catch(const Error& e){std::printf("SDK check error: %s\n",e.what());Check(false,"SDK connection");return;}Check(provider->UsesNativeTools(),"SDK native tools are available for the HTTP provider");
         api.Push({200,R"({"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"call-1","type":"function","function":{"name":"disable_shader","arguments":"{\"shader_id\":7}"}}]},"finish_reason":"tool_calls"}]})","",0});
@@ -688,11 +727,13 @@ int main(int argc, char **argv)
 	TestTools();
 	TestChatLoop();
 	TestJobs();
+    const auto scratch_root = std::filesystem::absolute(argv[0]).parent_path();
+    TestHistoryCleanup(scratch_root);
 
 	FakeApi api;
 	if (api.Start())
 	{
-        try{TestHttp(api,argc==3&&std::string(argv[1])=="--application"?argv[2]:nullptr);}catch(const std::exception& e){std::printf("SDK exception: %s\n",e.what());Check(false,"SDK native chat");}
+        try{TestHttp(api,scratch_root,argc==3&&std::string(argv[1])=="--application"?argv[2]:nullptr);}catch(const std::exception& e){std::printf("SDK exception: %s\n",e.what());Check(false,"SDK native chat");}
         // TestAssistant covered the former JSON transport; native tools are tested by TestHttp.
 		api.Stop();
 	}

@@ -2,6 +2,7 @@
 //
 // Copyright (C) 2026 Cyberalien. Licensed under the GNU AGPL v3 or later.
 #include "CaptureArchive.hpp"
+#include <CyGPUInspectorCore/ApplicationPaths.hpp>
 
 #include <CyGPUInspectorCore/Format.hpp>
 #include <CyGPUInspectorCore/Json.hpp>
@@ -103,7 +104,7 @@ namespace cygi
 
 	std::filesystem::path CaptureArchive::DefaultRoot()
 	{
-		return ExecutableDirectory() / "Captures";
+		return CurrentApplicationPaths().data / "Captures";
 	}
 
 	std::filesystem::path CaptureArchive::SuggestDirectory(const std::string &process_name)

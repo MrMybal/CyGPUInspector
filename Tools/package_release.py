@@ -38,6 +38,8 @@ PLUGIN_ROOT = os.path.join(ROOT, 'CyGPUInspectorUnreal', 'CyGPUInspector')
 # The complete, unchanged notices of the components actually used by this product.
 # CyToolsCore and CyUEMCPSDK are not dependencies of its native assistant/MCP server.
 LICENCE_FILES = {
+    'curl/COPYING': 'ThirdParty/curl/COPYING',
+    'curl/UPSTREAM.json': 'ThirdParty/curl/UPSTREAM.json',
     'CyMCPSDK/LICENSE.txt': 'ThirdParty/CyMCPSDK/LICENSE',
     'CyMCPSDK/UPSTREAM.json': 'ThirdParty/CyMCPSDK/UPSTREAM.json',
     'CyMCPSDK/THIRD_PARTY_NOTICES.md': 'ThirdParty/CyMCPSDK/THIRD_PARTY_NOTICES.md',
@@ -60,6 +62,10 @@ LICENCE_FILES = {
     'ImGuiColorTextEdit/VERSION.json': 'ThirdParty/CyUI/third_party/texteditor/VERSION.json',
     'CyUI/THIRD_PARTY_NOTICES.md': 'ThirdParty/CyUI/THIRD_PARTY_NOTICES.md',
     'CyUI/ORIGIN.txt': 'ThirdParty/CyUI/ORIGIN.txt',
+    'CyUI/JetBrainsMono-OFL.txt': 'ThirdParty/CyUI/third_party/jetbrains-mono/OFL.txt',
+    'CyUI/JetBrainsMono-VERSION.json': 'ThirdParty/CyUI/third_party/jetbrains-mono/VERSION.json',
+    'CyUI/MD4C-LICENSE.md': 'ThirdParty/CyUI/third_party/md4c/LICENSE.md',
+    'CyUI/MD4C-UPSTREAM.md': 'ThirdParty/CyUI/third_party/md4c/UPSTREAM.md',
     'Lexilla/License.txt': 'ThirdParty/CyUI/third_party/lexilla/License.txt',
     'Scintilla/License.txt': 'ThirdParty/CyUI/third_party/scintilla/License.txt',
     'SciTE/License.txt': 'ThirdParty/CyUI/third_party/SciTE-Properties-License.txt',
@@ -129,7 +135,7 @@ def validate_help(read_file):
         return not p.is_absolute() and '..' not in p.parts and ':' not in name
     try:
         receipt = json.loads(read_file('App/Documentation/DocData/delivery.json'))
-        assert receipt['schema'] == 1 and receipt['modules'] == ['image']
+        assert receipt['schema'] == 1 and receipt['modules'] == ['image', 'graph']
         for name, digest in receipt['files'].items():
             assert safe(name), name
             try:
@@ -148,7 +154,8 @@ def validate_help(read_file):
         assert not any('.CyDocBuild' in name or 'node_modules' in name for name in receipt['files'])
         assert {x['code'] for x in manifest['locales']} == {'en', 'fr'}
         assert 'DocData/media-image.js' in receipt['files']
-        assert not any('DocData/media-' + name + '.js' in receipt['files'] for name in ('mesh','graph','gif','video','gallery'))
+        assert 'DocData/media-graph.js' in receipt['files']
+        assert not any('DocData/media-' + name + '.js' in receipt['files'] for name in ('mesh','gif','video','gallery'))
     except (AssertionError, KeyError, ValueError, FileNotFoundError):
         problems.append('invalid or incomplete CyDoc export')
     return problems

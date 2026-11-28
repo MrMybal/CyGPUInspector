@@ -3,16 +3,18 @@ id: ref-standaloneapp
 title: Complete standalone reference
 description: Technical detail: Find panels, follow selections and adjust appearance or language.
 section: Technical reference
+previous: navigation
+next:
 order: 35
 parent: navigation
-revision: 7f71d802088a
+revision: 68d33a732ee2
 ---
 
 # CyGPUInspectorApp — the standalone {#cygpuinspectorapp-the-standalone}
 
 ## Appearance and navigation {#appearance-and-navigation}
 
-The standalone uses **CyUI 1.2.0**, vendored in `ThirdParty/CyUI`, with the existing
+The standalone uses **CyUI 1.3.0**, vendored in `ThirdParty/CyUI`, with the existing
 Dear ImGui docking build. The default is the blue **Navy** theme. **View > Appearance**
 offers five themes, Compact/Comfortable density and 85–175% interface scaling. These
 preferences are saved under `appearance` in the existing settings JSON, preserving
@@ -40,8 +42,11 @@ The bundle is resolved from `Documentation/` beside the EXE even with another wo
 directory. A modern browser is required; no game, network, embedded browser runtime,
 Node.js installation or provider account is needed to read it.
 The distributed manual includes complete English and French editions; missing images leave the article usable.
-The build and packager copy all source content and validate its delivery.
+The application distributes the complete generated reader, including both languages and local assets.
 Open `Documentation/Documentation.html` directly if the help action cannot launch a browser.
+
+
+CyDoc 0.2.0 adds a breadcrumb, guided Previous/Next links, section-aware search, reading mode and diagram enlargement with text alternatives. The manual’s dependency example has an interactive graph and a searchable text view.
 
 For scripted rendering, use `--help-language=en` (or `fr`) followed by
 `--help-topic=welcome`, `capture`, `hlsl` or another stable manifest ID.

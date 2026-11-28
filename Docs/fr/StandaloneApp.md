@@ -6,7 +6,7 @@
 
 ## Apparence et navigation
 
-L’interface utilise **CyUI 1.2.0**, inclus dans le projet avec le Dear ImGui existant.
+L’interface utilise **CyUI 1.3.0**, inclus dans le projet avec le Dear ImGui existant.
 Le thème bleu **Navy** est choisi par défaut. **Affichage > Apparence** permet de
 changer de thème, de densité et de taille d’affichage (85 à 175 %). Ces préférences
 s’ajoutent au fichier de réglages existant, sans remplacer la langue ni les paramètres
@@ -30,12 +30,15 @@ avec un sélecteur français indépendant des réglages de l’application. Il p
 guides par tâches, références techniques complètes, recherche dans les textes,
 historique des articles, sections, captures et schémas localisés. Les images
 gèrent zoom, déplacement, annotations et agrandissement dans la fenêtre ; les
-schémas sont compilés en SVG accessibles. Le dossier `Help/` est recherché à côté de l’EXE indépendamment
+schémas sont compilés en SVG accessibles. Le dossier `Documentation/` est recherché à côté de l’EXE indépendamment
 du dossier de travail. Un navigateur moderne est requis ; aucun jeu, réseau, moteur
 de navigateur embarqué, Node.js ou compte fournisseur n’est nécessaire à la lecture.
-Une traduction absente utilise visiblement l’anglais et une image absente laisse
-l’article lisible. Build et packaging copient et vérifient tout le contenu.
-Voir [la maintenance du bundle](../../Help/README.md).
+Les éditions anglaise et française fournies sont complètes ; une image absente laisse
+l’article lisible. Le paquet contient tout le lecteur généré et ses ressources locales.
+Ouvrez [le lecteur local](../../Documentation/Documentation.html#/fr/welcome) directement si F1 ne peut pas le lancer.
+
+
+CyDoc 0.2.0 ajoute fil d’Ariane, parcours Précédent/Suivant, recherche par section, mode lecture et agrandissement des schémas avec alternative textuelle. L’exemple de dépendances du manuel offre un graphe interactif et une vue textuelle avec recherche.
 
 Pour un rendu scripté, utilisez `--help-language=en` (ou `fr`) puis
 `--help-topic=welcome`, `capture`, `hlsl` ou un autre ID stable du manifeste.

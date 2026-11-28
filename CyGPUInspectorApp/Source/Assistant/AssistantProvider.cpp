@@ -2,6 +2,7 @@
 //
 // Copyright (C) 2026 Cyberalien. Licensed under the GNU AGPL v3 or later.
 #include "AssistantProvider.hpp"
+#include <CyGPUInspectorCore/ApplicationPaths.hpp>
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -325,6 +326,7 @@ namespace cygi::assistant
         std::mutex chat_mutex;
         std::filesystem::path HistoryDirectory() const {
             if(!config.history_directory.empty())return config.history_directory;
+            if(cygi::CurrentApplicationPaths().portable)return cygi::CurrentApplicationPaths().data/"AssistantHistory";
             PWSTR folder=nullptr;if(FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData,0,nullptr,&folder)))throw Error("Cannot locate private application storage.");
             auto result=std::filesystem::path(folder)/L"CyGPUInspector"/L"AssistantHistory";CoTaskMemFree(folder);return result;
         }

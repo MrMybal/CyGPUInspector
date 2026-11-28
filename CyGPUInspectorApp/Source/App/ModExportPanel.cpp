@@ -7,6 +7,7 @@
 //
 // Copyright (C) 2026 Cyberalien. Licensed under the GNU AGPL v3 or later.
 #include "Application.hpp"
+#include <CyGPUInspectorCore/ApplicationPaths.hpp>
 #include <cyui/Core.h>
 
 #include <CyGPUInspectorCore/Localization.hpp>
@@ -71,10 +72,7 @@ namespace cygi
 		// and make the language look as though it had not been remembered.
 		std::filesystem::path PreferencesPath()
 		{
-			wchar_t executable[MAX_PATH] = {};
-			if (GetModuleFileNameW(nullptr, executable, MAX_PATH) == 0)
-				return std::filesystem::path("CyGPUInspectorApp.settings.json");
-			return std::filesystem::path(executable).parent_path() / "CyGPUInspectorApp.settings.json";
+			return CurrentApplicationPaths().config / "CyGPUInspectorApp.settings.json";
 		}
 	}
 
@@ -93,6 +91,8 @@ namespace cygi
 
 	void Application::SavePreferences(const Json &root)
 	{
+		std::error_code directory_error;
+		std::filesystem::create_directories(CurrentApplicationPaths().config, directory_error);
 		std::ofstream file(PreferencesPath(), std::ios::binary | std::ios::trunc);
 		if (!file)
 			return;

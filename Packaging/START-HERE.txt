@@ -1,10 +1,13 @@
-CyGPUInspector 0.5.1
+CyGPUInspector 0.5.3
 ====================
 
 (Français : voir COMMENCER-ICI.txt)
 
-Everything is portable: nothing to install, nothing in the registry. Captures, saved images, mods,
-the shader database and your preferences are written next to the executable.
+Choose the offline Windows setup or the complete -portable.zip archive. The portable version
+keeps captures, images, mods, database and preferences under App/. Keep _cyinstall/ and
+CyInstallerUpdate.exe with it. Help > Check for updates uses this copy's CyInstaller engine.
+Updates use GitHub, HTTPS and SHA-256, without a release/Authenticode signature.
+Close the application before moving its complete folder. Save your work before accepting an update.
 
 The interface starts in English. To change it: View > Language (French is included).
 
@@ -136,3 +139,10 @@ Read before reporting a bug: App\Documentation\Documentation.html#/en/troublesho
 
   - The HLSL shown is never the original source: that does not exist in a compiled shader.
     Everything is a reconstruction, labelled with the backend that produced it.
+
+
+CYINSTALLER
+-----------
+The ZIP remains portable. The CyInstaller setup creates a separate managed copy,
+with preferences and data outside program files. See Docs/CyInstaller.md in the
+source distribution for copy-only migration, backups and local update production.

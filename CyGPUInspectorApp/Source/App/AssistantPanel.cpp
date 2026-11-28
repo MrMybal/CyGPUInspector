@@ -550,20 +550,45 @@ namespace cygi
 		const float input_height = std::clamp(available * 0.22f, line * 2.2f, 90.0f);
 		const float below = input_height + line * 4.6f + (approval_pending ? line * 4.0f : 0.0f);
 		std::vector<cyui::TranscriptMessage> messages;
+		// History is immutable in this host. CyUI 1.3 defaults to editable "own" rows.
 		for (const auto &message : conversation)
-			messages.push_back({message.id, label(message), body(message), {}});
+			messages.push_back({message.id, label(message), body(message), {}, {}, false});
 		if (messages.empty())
-			messages.push_back({UINT64_MAX, Tr("Assistant"), Tr("Hello! Ask a question about the frame: which pass is the bloom, what a shader does, why a pass is slow. The assistant reads the data itself with CyGPUInspector's tools."), {}});
+			messages.push_back({UINT64_MAX, Tr("Assistant"), Tr("Hello! Ask a question about the frame: which pass is the bloom, what a shader does, why a pass is slow. The assistant reads the data itself with CyGPUInspector's tools."), {}, {}, false});
 		if (pending)
 			messages.push_back({UINT64_MAX - 1, Tr("Working..."), m_assistant.Progress(),
-				std::to_string(m_assistant.PendingSeconds()) + " s"});
+				std::to_string(m_assistant.PendingSeconds()) + " s", {}, false});
+		cyui::TranscriptOptions chat_options;
+		// Appends retain the cache; replacing/clearing the retained history invalidates its index.
+		chat_options.revision = messages.front().id;
 		const auto transcript = cyui::transcript("conversation", m_transcript_view, messages,
-			ImVec2(0.0f, std::max(line * 3.0f, available - below)));
+			ImVec2(0.0f, std::max(line * 3.0f, available - below)), chat_options);
 		// Links are data from the provider. Copy for review instead of launching a URL.
 		if (!transcript.link.empty())
 		{
 			ImGui::SetClipboardText(transcript.link.c_str());
 			cyui::notify(Tr("Link copied to clipboard"));
+		}
+		if (transcript.reply && !pending)
+		{
+			const auto message = std::find_if(messages.begin(), messages.end(),
+				[&](const auto &entry) { return entry.id == transcript.reply; });
+			if (message != messages.end())
+			{
+				// Reply prepares a quoted draft; sending still uses the existing explicit action.
+				const std::string draft = m_assistant_input;
+				if (draft.size() + 2 < sizeof(m_assistant_input) - 1)
+				{
+					std::string quote = "> " + message->role + ": ";
+					for (const char c : message->content)
+						quote += c == '\n' ? "\n> " : std::string(1, c);
+					bool cut = false;
+					quote = Cut(quote, sizeof(m_assistant_input) - 1 - draft.size() - 2, cut);
+					std::snprintf(m_assistant_input, sizeof(m_assistant_input), "%s\n\n%s", quote.c_str(), draft.c_str());
+				}
+				ImGui::ClearActiveID();
+				m_assistant_refocus = true;
+			}
 		}
 
 		if (approval_pending)

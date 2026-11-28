@@ -2,10 +2,12 @@
 id: profiles
 title: Profils de jeu, tags et état persistant
 description: Reconnaître les shaders connus et conserver noms, tags et modifications voulues.
-section: Guide utilisateur
+section: Guide utilisateur / Shaders et mods
+previous: hlsl
+next: mods
 order: 10
 parent: shaders
-sourceRevision: 35981a9ded18
+sourceRevision: 8c25331f00ea
 ---
 
 # Profils de jeu, tags et état persistant {#game-profiles-tags-and-persistent-state}
@@ -33,5 +35,5 @@ Voir [la référence du stockage et des profils](doc:ref-database) pour les fich
 Conservez le bytecode original ; relisez et compilez la reconstruction avant de l’appliquer explicitement.
 
 ```diagram
-{"type":"flow","title":"Parcours de modification d’un shader","nodes":[{"id":"inspect","label":"1. Inspecter le bytecode","x":0,"y":0,"width":280},{"id":"edit","label":"2. Reconstruire / éditer","x":300,"y":0,"width":280},{"id":"compile","label":"3. Compiler et vérifier","x":600,"y":0,"width":280},{"id":"apply","label":"4. Appliquer en direct","x":600,"y":160,"width":280},{"id":"verify","label":"5. Observer ou restaurer","x":300,"y":160,"width":280},{"id":"save","label":"6. Sauver profil / mod","x":0,"y":160,"width":280}],"edges":[{"from":"inspect","to":"edit"},{"from":"edit","to":"compile"},{"from":"compile","to":"apply"},{"from":"apply","to":"verify"},{"from":"verify","to":"save"}]}
+{"type":"flow","title":"Parcours de modification d’un shader","nodes":[{"id":"inspect","label":"1. Inspecter le bytecode","x":0,"y":0,"width":280},{"id":"edit","label":"2. Reconstruire / éditer","x":300,"y":0,"width":280},{"id":"compile","label":"3. Compiler et vérifier","x":600,"y":0,"width":280},{"id":"apply","label":"4. Appliquer en direct","x":600,"y":160,"width":280},{"id":"verify","label":"5. Observer ou restaurer","x":300,"y":160,"width":280},{"id":"save","label":"6. Sauver profil / mod","x":0,"y":160,"width":280}],"edges":[{"from":"inspect","to":"edit"},{"from":"edit","to":"compile"},{"from":"compile","to":"apply"},{"from":"apply","to":"verify"},{"from":"verify","to":"save"}],"description":"Inspectez et modifiez une reconstruction, compilez-la, appliquez-la au direct, vérifiez ou restaurez, puis sauvegardez le travail à conserver."}
 ```

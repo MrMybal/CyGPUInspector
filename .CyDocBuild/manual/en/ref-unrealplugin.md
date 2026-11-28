@@ -3,6 +3,8 @@ id: ref-unrealplugin
 title: Unreal plugin reference
 description: Technical detail: Install the Unreal plugin and capture an editor or development viewport.
 section: Technical reference
+previous: unreal
+next:
 order: 37
 parent: unreal
 revision: 8187f1d860a1

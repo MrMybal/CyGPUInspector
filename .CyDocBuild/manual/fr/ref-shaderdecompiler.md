@@ -3,6 +3,8 @@ id: ref-shaderdecompiler
 title: Décompilateurs de shaders
 description: Détails techniques : Rechercher des shaders, examiner les indices et comparer les reconstructions HLSL.
 section: Référence technique
+previous: shaders
+next:
 order: 32
 parent: shaders
 sourceRevision: 17ca6a0823cc

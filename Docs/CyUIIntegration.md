@@ -1,7 +1,7 @@
 # CyUI integration
 
-The standalone vendors **CyUI 1.2.0** at revision
-`ff023e646c6a3038b3dfbfd53f6d2b4a2f5955e3` from
+The standalone vendors **CyUI 1.3.0** at revision
+`1e9ed1f5fb6981fb54644184766c44a3cb93691e` from
 [MrMybal/CyUI](https://github.com/MrMybal/CyUI). `ThirdParty/CyUI/ORIGIN.txt`
 records the subset. Upstream sources are unchanged; no sibling checkout,
 network download or installed CyUI runtime is required by a build.
@@ -76,8 +76,8 @@ Conversation links are copied for review; provider text cannot launch a browser.
 
 ## Limits and integrations
 
-CyUI's Markdown renderer is a native subset, not a complete CommonMark/HTML
-engine. It adds formatted conversation display without a browser dependency.
+CyUI 1.3.0 uses the native MD4C CommonMark/GFM parser for conversation display.
+Attachments and rich editing still require host integration; no browser dependency is added.
 The resource/event tables, capture comparison and reconstructed frame-graph
 list remain domain views: sorting, correlations, confidence, renaming and capture
 actions are application-specific. They are not replaced by a generic asset tree,
@@ -127,7 +127,25 @@ Lexilla, Scintilla and SciTE licenses. Packaging compares notices byte for byte
 against their vendored sources; the product remains AGPL-3.0-or-later. See
 [THIRD-PARTY.md](../THIRD-PARTY.md) and [Licensing.md](Licensing.md).
 
-The [CyUI MIT license](https://github.com/MrMybal/CyUI/blob/ff023e646c6a3038b3dfbfd53f6d2b4a2f5955e3/LICENSE)
-is also available upstream to users with repository access. The repository is
-currently private; the full license is included locally and in the package at
+The [CyUI MIT license](https://github.com/MrMybal/CyUI/blob/1e9ed1f5fb6981fb54644184766c44a3cb93691e/LICENSE)
+is pinned to the upstream revision. The full license is included locally and in the package at
 `LICENCES/CyUI/LICENSE.txt`.
+
+## Migration to 1.3.0
+
+The previous embedded revision was `ff023e646c6a3038b3dfbfd53f6d2b4a2f5955e3` (1.2.0).
+The exact new pin is `1e9ed1f5fb6981fb54644184766c44a3cb93691e`. The snapshot was obtained
+from the official Git repository in an isolated checkout; shared sibling checkouts were not
+modified. Comparison with the original 1.2.0 source archive found no local CyUI source patches.
+The host adapters, module selection, Dear ImGui instance and application settings remain in place.
+Core now embeds JetBrains Mono (SIL OFL); DocumentViews adds MD4C (MIT) and depends on Images,
+which this host already uses. The complete font/parser notices ship through the existing packager.
+The interface target verifies `CYUI_VERSION == "1.3.0"` and `CYUI_VERSION_NUM == 10300` at compile time.
+The conversation adapter explicitly keeps rows immutable, invalidates the virtualized index when
+retained history is replaced, and routes Reply into the existing draft without sending it.
+
+Potential separate work: `PagedCodeEditor` for very large HLSL files, `imageCompare` for capture
+comparison, and `TranscriptSource`/`messageComposer` or the SDK ChatUI renderer for chat.
+These features are not adopted by this dependency migration. Existing HLSL editing, conversation,
+preview and domain comparison behavior is retained. Optional Office, Terminal, DocumentEditor,
+Audio, browser and standalone demo targets remain disabled.

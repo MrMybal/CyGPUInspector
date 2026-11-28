@@ -2,10 +2,12 @@
 id: offline
 title: Save, reopen, compare and share captures
 description: Save a frame, reopen it offline, compare captures and share a complete case.
-section: User guide
+section: User guide / Capture and inspect
+previous: resources
+next:
 order: 9
 parent: capture
-revision: 155c2f5e61aa
+revision: 9a9a352b8aef
 ---
 
 # Save, reopen, compare and share captures {#save-reopen-compare-and-share-captures}
@@ -34,5 +36,5 @@ If an older/newer capture version is refused, keep the original directory and us
 Live observation, a saved single frame and deep buffer export serve different purposes; none replays a frame.
 
 ```diagram
-{"type":"flow","title":"Choose the right capture","nodes":[{"id":"live","label":"Live history","x":0,"y":0,"width":280},{"id":"saved","label":"Saved single frame","x":300,"y":0,"width":280},{"id":"deep","label":"Deep command state","x":600,"y":0,"width":280},{"id":"bounded","label":"Bounded observations","x":0,"y":160,"width":280},{"id":"offline","label":"Offline, no live pixels","x":300,"y":160,"width":280},{"id":"export","label":"Separate PNG / DDS export","x":600,"y":160,"width":280}],"edges":[{"from":"live","to":"bounded"},{"from":"saved","to":"offline"},{"from":"deep","to":"export"}]}
+{"type":"flow","title":"Choose the right capture","nodes":[{"id":"live","label":"Live history","x":0,"y":0,"width":280},{"id":"saved","label":"Saved single frame","x":300,"y":0,"width":280},{"id":"deep","label":"Deep command state","x":600,"y":0,"width":280},{"id":"bounded","label":"Bounded observations","x":0,"y":160,"width":280},{"id":"offline","label":"Offline, no live pixels","x":300,"y":160,"width":280},{"id":"export","label":"Separate PNG / DDS export","x":600,"y":160,"width":280}],"edges":[{"from":"live","to":"bounded"},{"from":"saved","to":"offline"},{"from":"deep","to":"export"}],"description":"Choose live history for recent observations, a saved frame for offline analysis, or deep capture for command state and separately exported pixels."}
 ```

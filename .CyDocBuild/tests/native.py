@@ -12,6 +12,7 @@ def main():
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary-dir', type=Path, default=root / 'bin/Release')
+    parser.add_argument('--documentation-dir', type=Path, help='Test a freshly generated reader with an existing application binary')
     parser.add_argument('--output', type=Path, default=root / '.CyDocBuild/internal/native')
     args = parser.parse_args()
     output = args.output.resolve()
@@ -19,10 +20,13 @@ def main():
     runtime.mkdir(parents=True, exist_ok=True)
     shutil.copy2(args.binary_dir / 'CyGPUInspectorApp.exe', runtime)
     for folder in ('Documentation', 'Lang'):
-        shutil.copytree(args.binary_dir / folder, runtime / folder, dirs_exist_ok=True)
+        source = args.documentation_dir if folder == 'Documentation' and args.documentation_dir else args.binary_dir / folder
+        shutil.copytree(source, runtime / folder, dirs_exist_ok=True)
     prefs = runtime / 'CyGPUInspectorApp.settings.json'
     original = json.dumps({'language': 'fr', 'keep': {'value': 42},
-                           'appearance': {'theme': 'violet', 'comfortable': True, 'scale': 1.25}})
+                           'appearance': {'theme': 'violet', 'comfortable': True, 'scale': 1.25},
+                           'mcp': {'access_profile': 'free', 'enabled': False,
+                                   'permission': 0, 'port': 41823, 'profile_explicit': True}})
     prefs.write_text(original, encoding='utf-8')
     working = output / 'different working directory'
     working.mkdir(exist_ok=True)
@@ -39,6 +43,7 @@ def main():
         ('section', ['--help-topic=capture#choose-your-output'], '/en/capture/choose-your-output'),
         ('old-french-section', ['--help-topic=help:capture#' + legacy, '--help-language=fr'], '/fr/capture/' + canonical),
         ('media', ['--help-topic=doc:welcome?media=figure-0'], '/en/welcome?media=figure-0'),
+        ('dependency-graph', ['--help-topic=doc:graph?media=dependency-example'], '/en/graph?media=dependency-example'),
         ('old-show-help', ['--show=help'], '/en/welcome'),
         ('language-fallback', ['--help-language=de', '--help-topic=welcome'], '/en/welcome'),
         ('missing-page', ['--help-topic=does-not-exist'], None),

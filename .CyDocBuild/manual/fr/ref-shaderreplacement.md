@@ -3,6 +3,8 @@ id: ref-shaderreplacement
 title: Remplacement des shaders
 description: Détails techniques : Modifier et compiler le HLSL, appliquer un remplacement, puis restaurer l’original.
 section: Référence technique
+previous: hlsl
+next:
 order: 33
 parent: hlsl
 sourceRevision: 874ef26d8cbf

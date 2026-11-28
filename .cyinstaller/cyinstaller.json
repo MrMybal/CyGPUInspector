@@ -1,0 +1,112 @@
+{
+  "$schema": "https://raw.githubusercontent.com/MrMybal/CyInstaller/main/schema/cyinstaller.schema.json",
+  "schema_version": 1,
+  "app": {
+    "id": "mrmybal.cygpuinspector",
+    "name": "CyGPUInspector",
+    "file_name": "CyGPUInspector",
+    "publisher": "Cyberalien",
+    "description": {
+      "en": "GPU frame, shader and resource inspector",
+      "fr": "Inspecteur de frames GPU, shaders et ressources"
+    },
+    "icon": "assets/cygpuinspector.ico",
+    "license": "assets/LICENSE.txt"
+  },
+  "source": {
+    "github": "MrMybal/CyGPUInspector"
+  },
+  "platforms": {
+    "windows": {
+      "archs": [
+        "x64"
+      ],
+      "min_os": "10.0.17763",
+      "main_executable": "App/CyGPUInspectorApp.exe"
+    }
+  },
+  "install": {
+    "scopes": [
+      "user"
+    ],
+    "default_scope": "user",
+    "default_dir": {
+      "user": "{programs}/CyGPUInspector-Managed"
+    },
+    "allow_custom_dir": true,
+    "launch_after_install": true
+  },
+  "paths": {
+    "config": "{appdata}/Cyberalien/CyGPUInspector",
+    "data": "{localappdata}/CyGPUInspector",
+    "cache": "{localappdata}/Cyberalien/CyGPUInspector/cache",
+    "logs": "{localappdata}/Cyberalien/CyGPUInspector/logs"
+  },
+  "files": {
+    "mutable": []
+  },
+  "options": [
+    {
+      "id": "desktop_shortcut",
+      "type": "bool",
+      "label": {
+        "en": "Desktop shortcut",
+        "fr": "Raccourci sur le bureau"
+      },
+      "default": false
+    }
+  ],
+  "prerequisites": [],
+  "integration": {
+    "shortcuts": [
+      {
+        "location": "start_menu",
+        "name": "CyGPUInspector",
+        "target": "{install_dir}/App/CyGPUInspectorApp.exe"
+      },
+      {
+        "location": "desktop",
+        "name": "CyGPUInspector",
+        "target": "{install_dir}/App/CyGPUInspectorApp.exe",
+        "option": "desktop_shortcut"
+      }
+    ]
+  },
+  "processes": {
+    "close_strategy": "graceful",
+    "graceful_timeout_s": 45
+  },
+  "update": {
+    "channels": [
+      "stable",
+      "beta"
+    ],
+    "default_channel": "stable",
+    "check_interval_hours": 24,
+    "auto_download": false,
+    "confirm_startup": true,
+    "confirm_attempts": 3
+  },
+  "signing": {
+    "mode": "github"
+  },
+  "portable": {
+    "windows": true,
+    "linux": false,
+    "config": "UserData/config",
+    "data": "UserData/data",
+    "cache": "UserData/cache",
+    "logs": "UserData/logs",
+    "preserve": [
+      "App/CyGPUInspectorApp.settings.json",
+      "App/CyGPUInspectorApp.ini",
+      "App/Database",
+      "App/Games",
+      "App/Captures",
+      "App/Images",
+      "App/Mods",
+      "App/Automation",
+      "App/AssistantHistory"
+    ]
+  }
+}

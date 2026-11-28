@@ -2,7 +2,7 @@
 
 The human manual is authored in `manual/en/` and `manual/fr/`. Both editions are required; English is the original and default. Keep page IDs and explicit anchors identical across locales. `assets/` contains product-owned media and original license notices. `api/` contains reviewed neutral API declarations and their translations, imported with CyDoc's public API. No source-file index is distributed.
 
-CyDoc 0.1.0 is pinned at revision `6ddf9a582defb2f11fbb3f992afef6f98dcadc93` in `vendor/ORIGIN.json`. Its archive was built from that checkout with `npm ci` and `npm pack`; it is not fetched from the npm registry. Only the image module is enabled. Static SVG diagrams require no graph module. No Three.js dependency is installed in this application toolchain.
+CyDoc 0.2.0 is pinned at revision `9837f815cdaa67e3206f68e15d04f4700f040dbf` in `vendor/ORIGIN.json`. Its archive was built from that checkout with `npm ci` and `npm pack`; it is not fetched from the npm registry. The image and graph modules are enabled. The graph explains an authored dependency example; static SVG diagrams require no module. No Three.js dependency is installed in this application toolchain.
 
 From the repository root, with Node.js 22+:
 
@@ -14,6 +14,12 @@ npm --prefix .CyDocBuild test
 ```
 
 The direct reader is `Documentation/Documentation.html`. Its local resources are in `Documentation/DocData/`; `Documentation/DocAI.md` is a separate agent sidecar. Neither this workspace nor its dependencies are distributed. Do not edit generated files. `check` also regenerates the export.
+
+The manual retains its 49 topic IDs and existing explicit anchors. Root section paths group getting started, capture/inspection, shaders/mods, and assistance/automation; troubleshooting is directly available under Help. `parent` controls the tree and breadcrumb. Explicit `previous`/`next` metadata controls each learning path independently; an empty endpoint prevents a tutorial from jumping into an unrelated reference. Public API imports return to `api-overview`. Keep those destinations identical in both editions.
+
+CyDoc 0.2.0 compiles section search offsets, step results/recovery links and diagram text alternatives. The custom bootstrap keeps the existing Nord default and `cygpuinspector-manual` reading-data namespace while bundling the public 0.2.0 viewer. Image and graph scripts load locally on demand. Do not introduce ESM-only browser scripts, remote resources or `fetch()` for file-origin assets.
+
+For a future CyDoc upgrade, read the pinned package's `ai/README.md`, `UPDATE.md`, `INTEGRATION.md`, `AUTHORING.md` and public declarations. Build an archive from the verified commit, update `package.json`/lockfile and all CyDoc provenance copies, then regenerate. `vendor/ORIGIN.json` names and hashes the archive; the build also checks the installed package version. Preserve routes and compare both editions before updating translation revisions.
 
 An English body edit requires review of the French counterpart. Set `revision` on the English page and `sourceRevision` on the French page to the first 12 hexadecimal characters of SHA-256 of the English body (after its frontmatter, with LF line endings). The build checks this pair so an unnoticed English edit cannot publish a stale translation. Metadata-only descriptions/titles must also be translated and reviewed.
 
@@ -37,4 +43,4 @@ and `node website/verify.mjs`. Deployment requires an explicit manual `workflow_
 Do not dispatch it when GitHub Actions execution is not authorized. The current release bundles
 the updated offline manual even when Pages remains on its previous deployment.
 
-`internal/` is ignored by Git and outside content roots. Keep private notes, previous outputs, upstream checkouts, screenshots and test results there. Native entry-point diagnostics: `python .CyDocBuild/tests/native.py --output .CyDocBuild/internal/native-<unique-name>`. Packaging regression checks: `python -m unittest discover -s Tests -p test_package_release.py`.
+`internal/` is ignored by Git and outside content roots. Keep private notes, previous outputs, upstream checkouts, screenshots and test results there. Native entry-point diagnostics: `python .CyDocBuild/tests/native.py --documentation-dir Documentation --output .CyDocBuild/internal/native-<unique-name>`. This uses the existing application binary in `bin/Release` with the current export, in an isolated directory and without browser launch. Packaging regression checks: `python -m unittest discover -s Tests -p test_package_release.py`.

@@ -3,9 +3,11 @@ id: ref-ai
 title: Assistant IA et analyse
 description: Détails techniques : Connecter un fournisseur, poser une question précise et choisir les permissions.
 section: Référence technique
+previous: ai
+next:
 order: 19
 parent: ai
-sourceRevision: c5ee71b34b31
+sourceRevision: e7a9f27e1071
 ---
 
 # IA {#ai}
@@ -22,7 +24,7 @@ Les appels au fournisseur tournent sur des workers ; les opérations passent par
 ## Le panneau Assistant IA {#the-ai-assistant-panel}
 
 Ouvrez **Affichage > Assistant IA**. Les onglets Tchat, Options et Connexion présentent le fournisseur,
-les requêtes, les approbations et la conversation. CyMCPSDK 0.7.2 fournit les connexions, le streaming
+les requêtes, les approbations et la conversation. CyMCPSDK 0.7.5 fournit les connexions, le streaming
 et l'état des conversations.
 
 ### Connexion {#connection}

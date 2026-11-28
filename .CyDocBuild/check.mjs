@@ -11,7 +11,7 @@ const remote=urlIndex<0?null:new URL(process.argv[urlIndex+1]);
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const read=name=>fs.readFile(path.join(directory,name));
 const receipt=JSON.parse(await read('DocData/delivery.json'));
-assert.equal(receipt.schema,1);assert.deepEqual(receipt.modules,['image']);
+assert.equal(receipt.schema,1);assert.deepEqual(receipt.modules,['image','graph']);
 const expected=new Set([...Object.keys(receipt.files),'DocData/delivery.json']);
 async function inventory(folder) {
  const items=await fs.readdir(folder,{withFileTypes:true});
@@ -59,13 +59,14 @@ for(const page of data.pages){
   }else if(href.startsWith('#'))assert(hasAnchor(page,href.slice(1)),href);else asset(href);
  }
  for(const [,src] of page.html.matchAll(/\bsrc="([^"]+)"/g))asset(decode(src));
- for(const [,type] of page.html.matchAll(/data-cydoc-module="([^"]+)"/g))assert.equal(type,'image');
+ for(const [,type] of page.html.matchAll(/data-cydoc-module="([^"]+)"/g))assert(receipt.modules.includes(type),'Undeclared media reader: '+type);
  diagrams+=(page.html.match(/<svg role="img"/g)||[]).length;
 }
 const index=(await read('Documentation.html')).toString();
 for(const [,src] of index.matchAll(/(?:src|href)="([^"]+)"/g))asset(decode(src));
 for(const [,src] of (await read('DocData/viewer.css')).toString().matchAll(/url\(["']?([^"')]+)["']?\)/g))asset(src);
-assert(expected.has('DocData/media-image.js'));assert(![...expected].some(n=>/^DocData\/media-(?:mesh|graph|gif|video|gallery)\.js$/.test(n)));
+for(const module of receipt.modules)assert(expected.has(`DocData/media-${module}.js`));
+assert(![...expected].some(n=>/^DocData\/media-(?:mesh|gif|video|gallery)\.js$/.test(n)));
 if(remote){
  assert(remote.protocol==='http:'||remote.protocol==='https:');
  const entries=Object.entries(receipt.files);

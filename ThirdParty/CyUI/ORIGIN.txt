@@ -1,12 +1,13 @@
-CyUI 1.2.0 - modular Dear ImGui presentation
+CyUI 1.3.0 - modular Dear ImGui presentation
 
 Upstream: https://github.com/MrMybal/CyUI
-License URL: https://github.com/MrMybal/CyUI/blob/ff023e646c6a3038b3dfbfd53f6d2b4a2f5955e3/LICENSE
-The upstream repository is currently private; the complete MIT text is included locally.
-Revision: ff023e646c6a3038b3dfbfd53f6d2b4a2f5955e3
-Snapshot: 2026-11-02. MIT license: LICENSE, unchanged.
-Vendored CMake, include/, src/, docs/, data/ and the required Code/CodeEditor
-dependencies (Lexilla, Scintilla headers, SciTE profiles and TextEditor).
-No bundled ImGui, audio/browser runtime, Python binding or demo is used.
-Sources are unchanged; the application selects explicit CyUI module targets
-and supplies its existing Dear ImGui target. See THIRD_PARTY_NOTICES.md.
+License URL: https://github.com/MrMybal/CyUI/blob/1e9ed1f5fb6981fb54644184766c44a3cb93691e/LICENSE
+Revision: 1e9ed1f5fb6981fb54644184766c44a3cb93691e
+Snapshot: 2026-11-27. MIT license: LICENSE, unchanged.
+Vendored CMake, include/, src/, docs/, data/, release notes and the required
+Code/CodeEditor dependencies (Lexilla, Scintilla headers, SciTE profiles, TextEditor),
+MD4C for DocumentViews and the embedded JetBrains Mono font/license for Core.
+Sources match the pinned commit; no application-local source patches were present.
+The application retains explicit module selection and its own Dear ImGui target.
+No sibling checkout, bundled ImGui, Python, optional editor/office/terminal module,
+audio/browser runtime or standalone demo is built. See THIRD_PARTY_NOTICES.md.

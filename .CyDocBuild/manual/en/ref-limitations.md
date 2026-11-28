@@ -3,6 +3,8 @@ id: ref-limitations
 title: Detailed implementation limits
 description: Technical detail: Resolve connection, timing, preview, compiler and help problems.
 section: Technical reference
+previous: troubleshooting
+next:
 order: 27
 parent: troubleshooting
 revision: 88a7e20fb461

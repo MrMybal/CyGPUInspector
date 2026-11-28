@@ -3,6 +3,8 @@ id: ref-shaderdecompiler
 title: Shader decompilers
 description: Technical detail: Search shaders, inspect evidence and compare HLSL reconstructions.
 section: Technical reference
+previous: shaders
+next:
 order: 32
 parent: shaders
 revision: 17ca6a0823cc

@@ -41,7 +41,7 @@ void Application::ApplyMcpAccess() {
     m_mcp.SetPermission(m_mcp_access.permission);
     const auto access = cymcp::local_access_settings(m_mcp_access.profile);
     m_mcp.SetUnrestricted(!access.control_operations);
-    if (access.require_token && m_mcp_token.empty()) m_mcp_token = cymcp::random_token(32);
+    if (m_mcp_token.empty()) m_mcp_token = cymcp::random_token(32);
     if (!m_mcp_started || !m_mcp_access.enabled) return;
     m_mcp_http.Start(m_mcp_access, m_mcp_token, [this](const std::string& name) { return m_mcp.IsAllowed(name); });
 }

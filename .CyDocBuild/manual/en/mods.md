@@ -2,10 +2,12 @@
 id: mods
 title: Export and use a mod package
 description: Export selected shader changes and apply the package with CyGPUInjector.
-section: User guide
+section: User guide / Shaders and mods
+previous: profiles
+next:
 order: 11
 parent: hlsl
-revision: 42877cf8275f
+revision: 22e6327a97ca
 ---
 
 # Export and use a mod package {#export-and-use-a-mod-package}
@@ -35,5 +37,5 @@ Test the exported package independently on a repeatable scene. Keep the original
 Keep the original bytecode; review and compile a reconstruction before explicitly applying it.
 
 ```diagram
-{"type":"flow","title":"Shader editing workflow","nodes":[{"id":"inspect","label":"1. Inspect bytecode","x":0,"y":0,"width":280},{"id":"edit","label":"2. Reconstruct / edit","x":300,"y":0,"width":280},{"id":"compile","label":"3. Compile and review","x":600,"y":0,"width":280},{"id":"apply","label":"4. Apply to live session","x":600,"y":160,"width":280},{"id":"verify","label":"5. Observe or restore","x":300,"y":160,"width":280},{"id":"save","label":"6. Save profile / mod","x":0,"y":160,"width":280}],"edges":[{"from":"inspect","to":"edit"},{"from":"edit","to":"compile"},{"from":"compile","to":"apply"},{"from":"apply","to":"verify"},{"from":"verify","to":"save"}]}
+{"type":"flow","title":"Shader editing workflow","nodes":[{"id":"inspect","label":"1. Inspect bytecode","x":0,"y":0,"width":280},{"id":"edit","label":"2. Reconstruct / edit","x":300,"y":0,"width":280},{"id":"compile","label":"3. Compile and review","x":600,"y":0,"width":280},{"id":"apply","label":"4. Apply to live session","x":600,"y":160,"width":280},{"id":"verify","label":"5. Observe or restore","x":300,"y":160,"width":280},{"id":"save","label":"6. Save profile / mod","x":0,"y":160,"width":280}],"edges":[{"from":"inspect","to":"edit"},{"from":"edit","to":"compile"},{"from":"compile","to":"apply"},{"from":"apply","to":"verify"},{"from":"verify","to":"save"}],"description":"Inspect and edit a reconstruction, compile it, apply it to a live session, verify or restore, then save only the work you intend to keep."}
 ```

@@ -3,6 +3,8 @@ id: ref-gpusharing
 title: Shared GPU textures
 description: Technical detail: Preview supported textures, adjust channels and export the right image format.
 section: Technical reference
+previous: resources
+next:
 order: 25
 parent: resources
 revision: 6016bb4736a1

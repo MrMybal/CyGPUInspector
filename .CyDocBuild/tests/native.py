@@ -14,6 +14,7 @@ def main():
     parser.add_argument('--binary-dir', type=Path, default=root / 'bin/Release')
     parser.add_argument('--documentation-dir', type=Path, help='Test a freshly generated reader with an existing application binary')
     parser.add_argument('--output', type=Path, default=root / '.CyDocBuild/internal/native')
+    parser.add_argument('--timeout', type=float, default=45, help='Maximum seconds per native application process')
     args = parser.parse_args()
     output = args.output.resolve()
     runtime = output / 'installation é # % with spaces'
@@ -60,7 +61,7 @@ def main():
         try:
             command = [str(runtime / 'CyGPUInspectorApp.exe'), '--capture-ui=' + str(capture),
                        '--help-url-file=' + str(url_file), '--ui-size=1100x760'] + arguments
-            result = subprocess.run(command, cwd=working, timeout=45)
+            result = subprocess.run(command, cwd=working, timeout=args.timeout)
             assert result.returncode == 0, (name, result.returncode)
             data = capture.read_bytes()
             width, height = struct.unpack_from('<ii', data, 18)

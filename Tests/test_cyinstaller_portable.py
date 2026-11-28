@@ -84,7 +84,15 @@ def run(args):
         wait(lambda:not list((first/'_cyinstall/state').rglob('startup.json')),'portable startup confirmation')
         check(verify_data(first,'first') and verify_data(second,'second') and receipt(second)['version']=='0.5.2' and (installed/'_cyinstall/app-install.json').read_bytes()==installed_before,'portable update preserves data and leaves another portable and managed install unchanged')
         invoke(first,'request_exit');wait(lambda:not invoke(first,'get_application_state',ready=True),'updated portable closed')
-        moved=work/'moved again';first.rename(moved);first=moved;local=first/'_cyinstall/cyinstall.exe'
+        moved=work/'moved again'
+        # The MCP pipe closes before renderer/SDK teardown releases the process's working directory.
+        def move_after_exit():
+            try:first.rename(moved);return True
+            except PermissionError as error:
+                if error.winerror!=32:raise
+                return False
+        wait(move_after_exit,'updated portable process releases its folder')
+        first=moved;local=first/'_cyinstall/cyinstall.exe'
         engine(local,'--json','rollback')
         check(receipt(first)['version']=='0.5.2' and verify_data(first,'first'),'rollback works after a second move and preserves this copy’s data')
         app=subprocess.Popen([str(first/'App/CyGPUInspectorApp.exe')],env=env,cwd=work)

@@ -21,7 +21,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 1500, height: 1000 } });
     try {
       const page = await context.newPage();
-      const readme = `https://github.com/MrMybal/CyGPUInspector/blob/main/README${locale === 'fr' ? '.fr' : ''}.md`;
+      const readme = `https://github.com/MrMybal/CyGPUInspector/blob/main/README${locale === 'fr' ? '.fr' : ''}.md?plain=0`;
       const showcase = `https://mrmybal.github.io/CyGPUInspector/?lang=${locale}`;
       const destination = `https://mrmybal.github.io/CyGPUInspector/manual/Documentation.html#/${locale}/welcome`;
       await page.goto(readme, { waitUntil: 'domcontentloaded' });

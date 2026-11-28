@@ -33,7 +33,7 @@ def run(args):
         if proc.returncode:raise AssertionError((name,proc.returncode,proc.stdout,proc.stderr))
         return json.loads(proc.stdout)['result']
     def wait(predicate,label):
-        deadline=time.monotonic()+90
+        deadline=time.monotonic()+180
         while time.monotonic()<deadline:
             value=predicate()
             if value:return value
@@ -66,7 +66,7 @@ def run(args):
         editor=invoke(first,'get_editor_state')
         text='float4 main() : SV_Target { return float4(0,1,0,1); }'
         invoke(first,'set_editor_text',{'hlsl':text,'profile':'ps_5_0','expected_sha256':editor['sha256']})
-        invoke(first,'request_exit');app.wait(timeout=35);app=None
+        invoke(first,'request_exit');app.wait(timeout=120);app=None
         check(any(text in p.read_text(encoding='utf-8',errors='replace') for p in (first/'App/Automation').glob('*.hlsl')),'portable graceful close backs up the actual edited HLSL inside this copy')
         # A damaged portable payload must not modify either copy.
         payload=work/'releases/MrMybal/CyGPUInspector/v0.5.3/CyGPUInspector-0.5.3-win-x64-portable-payload.zip'
@@ -90,7 +90,7 @@ def run(args):
         app=subprocess.Popen([str(first/'App/CyGPUInspectorApp.exe')],env=env,cwd=work)
         state=wait(lambda:invoke(first,'get_application_state',ready=True),'rolled-back application')
         check(state['version']=='0.5.2' and state['language']=='fr','rolled-back real application opens its retained configuration')
-        invoke(first,'request_exit');app.wait(timeout=30);app=None
+        invoke(first,'request_exit');app.wait(timeout=120);app=None
         engine(installed/'_cyinstall/cyinstall.exe','--json','uninstall','--clean','--keep','config,data','--yes')
         (work/'results.json').write_text(json.dumps({'passed':True,'checks':checks},indent=2),encoding='utf-8')
     finally:

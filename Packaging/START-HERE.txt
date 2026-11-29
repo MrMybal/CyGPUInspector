@@ -3,6 +3,10 @@ CyGPUInspector 0.5.3
 
 (Français : voir COMMENCER-ICI.txt)
 
+The Windows setup proposes CyGPUInspector in your personal Programs folder. Another writable
+location can be chosen. Existing installations keep their location; see the bundled Installation
+guide for optional uninstall/reinstall with a data backup. A nonempty destination is not overwritten.
+
 Choose the offline Windows setup or the complete -portable.zip archive. The portable version
 keeps captures, images, mods, database and preferences under App/. Keep _cyinstall/ and
 CyInstallerUpdate.exe with it. Help > Check for updates uses this copy's CyInstaller engine.

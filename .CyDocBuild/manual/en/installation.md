@@ -1,16 +1,34 @@
 ---
 id: installation
 title: Installation and first connection
-description: Install the portable package, try the demo and connect a supported game.
+description: Choose an installed or portable copy, try the demo and connect a supported game.
 section: User guide / Getting started
 previous: welcome
 next: navigation
 order: 1
 parent: welcome
-revision: 065955f9a3f2
+revision: 77cfe0a9f3ca
 ---
 
 # Installation and first connection {#installation-and-first-connection}
+
+## Windows installer {#windows-installer}
+
+Run the Windows x64 offline setup. It proposes a folder named `CyGPUInspector` in your personal Programs directory. Choose another writable folder in the installer if needed; protected locations require the appropriate permissions. The installer does not require Program Files. The application and uninstall entry are both named `CyGPUInspector`.
+
+A fresh installation refuses a nonempty destination. Back up its data and follow the old installation's verified uninstall/migration procedure before starting setup again. Do not overwrite an unidentified folder or add an installer suffix to work around this refusal.
+
+### Existing installations {#existing-installations}
+
+The corrected 0.5.3 package keeps the same application binaries and version. An existing GitHub-mode installation, including one under the earlier `CyGPUInspector-Managed` default, continues to work there. Repair and update use its recorded location; changing the default does not move it. Do not rename an installed folder or edit its receipts/registry. A same-version repack is not offered as a newer application version.
+
+Moving to the normal folder is optional. To do so safely:
+
+1. Close the application and save your work. Make an independent backup outside both installation folders of `%APPDATA%/Cyberalien/CyGPUInspector`, `%LOCALAPPDATA%/CyGPUInspector` and any external projects.
+2. From the old installation, run its own `_cyinstall/cyinstall.exe uninstall --clean --keep config,data --yes`. This uses the supported uninstaller while retaining configuration and data.
+3. Verify that the intended destination is available, then run the corrected setup. It reuses the same application identity, user scope, GitHub trust policy and existing data locations. Check your settings and files before discarding the backup.
+
+For an installation with a different trust policy, follow the transition instructions under [Updating safely](doc:installation#updating-safely) instead of replacing its trust state.
 
 ## Portable package {#portable-package}
 Extract the entire Windows x64 release ZIP to a writable folder. Keep App, Addons, TestWithoutAGame, Unreal and the notices together. Launch App/CyGPUInspectorApp.exe. Keep App/Documentation beside the executable: it contains this guide, both languages and all illustrations. Reading needs a modern browser, with no web server, embedded browser runtime, Node.js or online login.

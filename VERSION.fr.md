@@ -13,11 +13,13 @@
 
 ## Changements
 
+Correction du paquetage du 29 novembre 2026 : le dossier d’installation proposé est `CyGPUInspector`, sous le même parent personnel Programs, avec choix d’un autre dossier. Les binaires applicatifs et la version restent en 0.5.3. Les installations existantes conservent leur emplacement enregistré ; le guide Installation décrit la désinstallation/réinstallation facultative avec conservation des données.
+
 CyInstaller 0.1.0 à `410d520` assure installation et mise à jour des deux distributions. Aide > Rechercher des mises à jour et Aide > Ouvrir la fenêtre de mise à jour utilisent le moteur du dossier `_cyinstall/` de cette copie. Le portable conserve la disposition App/Addons/TestWithoutAGame/Unreal, reste autonome après déplacement du dossier entier et préserve réglages, base, profils, captures, images, mods, sauvegardes d’automatisation et historique facultatif sous App/.
 
 Les mises à jour utilisent `signing.mode: github` : dépôt public configuré, HTTPS et contrôles d’intégrité SHA-256. Aucune signature Ed25519 de release ni signature Authenticode n’est fournie. Enregistrez le travail avant d’accepter une mise à jour. L’application ferme normalement, redémarre avec `--cy-updated-from` si demandé, confirme son bon démarrage et prend en charge le retour arrière d’une version proposé par le moteur.
 
-La release inclut aussi la correction de connexion/reconnexion IPC, CyMCPSDK 0.7.5 (`35d2d4f`), CyUI 1.3.0 (`1e9ed1f`) et CyDoc 0.2.0 (`9837f81`). Le manuel bilingue conserve ses 49 sujets par langue et ses adresses, avec parcours guidés, dépannage clarifié et schémas/graphes accessibles. Les wrappers Unreal existants sont réutilisés ; cette release recompile l’application native, le compagnon et les add-ons, pas les wrappers du moteur Unreal.
+La release inclut aussi la correction de connexion/reconnexion IPC, CyMCPSDK 0.7.5 (`35d2d4f`), CyUI 1.3.0 (`1e9ed1f`) et CyDoc 0.2.0 (`9837f81`). Le manuel bilingue conserve ses 49 sujets par langue et ses adresses, avec parcours guidés, dépannage clarifié et schémas/graphes accessibles. La release 0.5.3 initiale a compilé l’application native, le compagnon et les add-ons, en réutilisant les wrappers Unreal existants ; la correction du paquetage réutilise tous ces binaires compilés.
 
 ## Mettre à jour
 

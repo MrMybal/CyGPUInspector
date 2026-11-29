@@ -4,6 +4,7 @@
 <!-- cyinstaller: severity=recommended -->
 
 - Ship Windows x64 offline setup and autonomous portable distributions using CyInstaller 0.1.0 (410d520).
+- Correct the default installation folder to CyGPUInspector while retaining custom destinations and existing installed locations; repack without changing the 0.5.3 application binaries.
 - Verify updates through the configured GitHub repository, HTTPS and SHA-256 without a signing key.
 - Keep portable settings and data under App/, with independent updates, relocation, startup confirmation and rollback.
 - Preserve managed installation paths, graceful document saving and the updated-from relaunch argument.

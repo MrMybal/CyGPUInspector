@@ -1,16 +1,34 @@
 ---
 id: installation
 title: Installation et première connexion
-description: Installer le paquet portable, essayer la démo et connecter un jeu pris en charge.
+description: Choisir une installation ou un portable, essayer la démo et connecter un jeu pris en charge.
 section: Guide utilisateur / Premiers pas
 previous: welcome
 next: navigation
 order: 1
 parent: welcome
-sourceRevision: 065955f9a3f2
+sourceRevision: 77cfe0a9f3ca
 ---
 
 # Installation et première connexion {#installation-and-first-connection}
+
+## Installateur Windows {#windows-installer}
+
+Lancez le setup hors ligne Windows x64. Il propose un dossier nommé `CyGPUInspector` dans votre répertoire personnel Programs. Choisissez un autre dossier accessible en écriture dans l’installateur si nécessaire ; un emplacement protégé demande les permissions appropriées. Program Files n’est pas imposé. L’application et l’entrée de désinstallation portent toutes deux le nom `CyGPUInspector`.
+
+Une première installation refuse une destination non vide. Sauvegardez ses données et suivez la procédure vérifiée de désinstallation/migration de l’ancienne installation avant de relancer le setup. Ne remplacez pas un dossier non identifié et n’ajoutez pas de suffixe d’installateur pour contourner ce refus.
+
+### Installations existantes {#existing-installations}
+
+Le paquet 0.5.3 corrigé conserve les mêmes binaires applicatifs et la même version. Une installation en mode GitHub existante, y compris sous l’ancien défaut `CyGPUInspector-Managed`, continue d’y fonctionner. Réparation et mise à jour utilisent son emplacement enregistré ; changer le défaut ne la déplace pas. Ne renommez pas son dossier et ne modifiez pas ses reçus ou son registre. Un repaquetage de même version n’est pas proposé comme une nouvelle version applicative.
+
+Revenir au dossier normal est facultatif. Pour le faire en conservant les données :
+
+1. Fermez l’application après avoir enregistré votre travail. Sauvegardez indépendamment, hors des deux dossiers d’installation, `%APPDATA%/Cyberalien/CyGPUInspector`, `%LOCALAPPDATA%/CyGPUInspector` et les projets externes éventuels.
+2. Depuis l’ancienne installation, lancez son propre `_cyinstall/cyinstall.exe uninstall --clean --keep config,data --yes`. Le désinstalleur pris en charge conserve ainsi configuration et données.
+3. Vérifiez que la destination voulue est disponible, puis lancez le setup corrigé. Il reprend la même identité applicative, le périmètre personnel, la confiance GitHub et les emplacements de données existants. Contrôlez vos réglages et fichiers avant de retirer la sauvegarde.
+
+Si l’installation utilise une autre politique de confiance, suivez la transition décrite dans [Mettre à jour](doc:installation#updating-safely), sans remplacer son état de confiance.
 
 ## Paquet portable {#portable-package}
 Extrayez toute l’archive Windows x64 dans un dossier accessible en écriture. Gardez ensemble App, Addons, TestWithoutAGame, Unreal et les notices. Lancez App/CyGPUInspectorApp.exe. Conservez App/Documentation à côté de l’exécutable : ce dossier contient le guide, ses deux langues et toutes les illustrations. La lecture utilise un navigateur moderne, sans serveur Web, runtime embarqué, Node.js ni compte en ligne.

@@ -3,6 +3,11 @@ CyGPUInspector 0.5.3
 
 (English: see START-HERE.txt)
 
+Le setup Windows propose CyGPUInspector dans votre dossier personnel Programs et permet
+un autre emplacement accessible en écriture. Les installations existantes gardent leur dossier.
+Le guide Installation décrit le retour facultatif au dossier normal avec sauvegarde des données
+et désinstallation/réinstallation prise en charge. Une destination non vide n’est pas écrasée.
+
 Le mode de mise à jour GitHub utilise HTTPS et SHA-256, sans signature de release ni
 Authenticode. Le ZIP -portable.zip contient son moteur : conservez _cyinstall/ et
 CyInstallerUpdate.exe. Les réglages et données restent sous App/. Déplacez le dossier

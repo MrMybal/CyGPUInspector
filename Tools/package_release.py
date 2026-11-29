@@ -125,7 +125,7 @@ def help_sources():
     return {name: str(directory / name) for name in [*delivery['files'], 'DocData/delivery.json']}
 
 
-def validate_help(read_file):
+def validate_help(read_file, check_source_inputs=True):
     """Read back the delivered export and reject missing, stale or wrong-module bundles."""
     import json
     from pathlib import Path, PurePosixPath
@@ -145,7 +145,7 @@ def validate_help(read_file):
                 problems.append('missing help content: ' + name)
         for name, digest in receipt['inputs'].items():
             assert safe(name), name
-            if hashlib.sha256((Path(ROOT) / name).read_bytes()).hexdigest() != digest:
+            if check_source_inputs and hashlib.sha256((Path(ROOT) / name).read_bytes()).hexdigest() != digest:
                 problems.append('help export is stale for source: ' + name)
         manifest = json.loads(read_file('App/Documentation/DocData/manifest.json'))
         assert manifest['schemaVersion'] == 1 and manifest['defaultLocale'] == 'en'

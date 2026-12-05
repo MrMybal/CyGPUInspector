@@ -11,8 +11,8 @@
 
 #define CYGI_VERSION_MAJOR 0
 #define CYGI_VERSION_MINOR 5
-#define CYGI_VERSION_PATCH 3
-#define CYGI_VERSION_STRING "0.5.3"
+#define CYGI_VERSION_PATCH 4
+#define CYGI_VERSION_STRING "0.5.4"
 
 #ifndef RC_INVOKED
 namespace cygi

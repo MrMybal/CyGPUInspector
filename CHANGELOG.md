@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.4] - 2026-12-05
+<!-- cyinstaller: severity=recommended -->
+
+- Integrate CyMCPSDK 0.8.0 with categorized discovery and native paginated result grep.
+- Enable embedded Code Mode and the on-demand documentation index by default, with explicit opt-outs.
+- Ship the verified CyInstaller 0.1.1 engine already used by the preceding release.
+- Add optional embedded Code Mode, lazy documentation resources and application-owned CyInsight sessions.
+- Preserve legacy full discovery with mcp-full, policies and cancellation; connect Claude through native MCP.
+- Validate the portable integration on Windows, Linux and Android and the application over HTTP and stdio.
+
 ## [0.5.3] - 2026-11-28
 <!-- cyinstaller: severity=recommended -->
 

@@ -7,22 +7,22 @@ previous: mcp
 next:
 order: 28
 parent: mcp
-sourceRevision: 01f6a48f07fc
+sourceRevision: f559ba44574a
 ---
 
 # CyGPUInspectorMCP {#cygpuinspectormcp}
 
 ## Forme {#shape}
 
-`CyGPUInspectorMCP.exe` utilise CyMCPSDK 0.7.5 pour MCP sur stdio et transmet les opérations au
+`CyGPUInspectorMCP.exe` utilise CyMCPSDK 0.8.0 pour MCP sur stdio et transmet les opérations au
 standalone ouvert par son pipe nommé local. Le standalone possède l'état et les permissions ; les
 requêtes s'exécutent sur son thread d'interface. Le proxy peut conserver des snapshots bornés de gros
 résultats. Il ne s'accorde pas de permissions. Le standalone expose aussi les mêmes opérations en HTTP
 local à `http://127.0.0.1:41823/mcp`. Free utilise le constructeur loopback sans jeton du SDK
 et `Policy::allow_all()`, en conservant la validation des schémas.
 
-Sans argument, ou avec `mcp`, il expose les 111 outils. `mcp-compact` expose cinq passerelles de
-découverte et d'exécution, avec ressources pour les gros résultats. Le catalogue est paginé : suivez
+Sans argument, avec `mcp` ou `mcp-compact`, six outils assurent par défaut la découverte et les appels (cinq sans Code Mode).
+`mcp-full` conserve les 111 opérations historiques sans préfixes. Le catalogue est paginé : suivez
 `nextCursor` plutôt que de considérer le premier `tools/list` comme complet. Suivez `firstUri` et
 `nextUri` pour lire les fragments de résultats. L'entrée JSON-RPC comporte un objet par ligne ;
 stdout reste réservé au protocole. Le SDK traite initialisation, notifications, découverte, appels

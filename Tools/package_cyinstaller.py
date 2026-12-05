@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--reuse-payload', type=pathlib.Path, help='Preserve the published installed ZIP byte for byte for same-version repair compatibility')
     parser.add_argument('--plugin-builds', type=pathlib.Path)
     parser.add_argument('--dxc', type=pathlib.Path)
+    parser.add_argument('--bin', type=pathlib.Path, help='Directory containing the locally compiled release binaries')
     parser.add_argument('--previous', type=pathlib.Path)
     args = parser.parse_args()
     engine = args.engine.resolve()
@@ -64,6 +65,7 @@ def main():
     else:
         package_args = [sys.executable,str(ROOT/'Tools/package_release.py'),'--plugin-builds',str(args.plugin_builds.resolve()),
                         '--version',version,'--output-root',str(output/'staging'),'--dxc',str(args.dxc.resolve())]
+        if args.bin: package_args += ['--bin',str(args.bin.resolve())]
         subprocess.run(package_args,cwd=ROOT,check=True)
     # A same-version repack retains the previously validated export and source provenance.
     # Its content integrity is checked; current source-doc edits ship as a standalone manual.

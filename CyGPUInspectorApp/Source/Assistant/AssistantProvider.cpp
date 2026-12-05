@@ -2,6 +2,8 @@
 //
 // Copyright (C) 2026 Cyberalien. Licensed under the GNU AGPL v3 or later.
 #include "AssistantProvider.hpp"
+#include "ToolExposure.hpp"
+#include <cymcp/mcp.hpp>
 #include <CyGPUInspectorCore/ApplicationPaths.hpp>
 
 #ifndef WIN32_LEAN_AND_MEAN
@@ -17,6 +19,8 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <optional>
+#include <optional>
 #include <thread>
 #include <vector>
 
@@ -323,6 +327,8 @@ namespace cygi::assistant
     class SdkProvider final : public Provider {
         ProviderConfig config;
         cymcp::Json checkpoint;
+        std::optional<cygi::ToolExposureOptions> exposure_options;
+        std::shared_ptr<cymcp::ResourceRegistry> tool_resources;
         std::mutex chat_mutex;
         std::filesystem::path HistoryDirectory() const {
             if(!config.history_directory.empty())return config.history_directory;
@@ -331,7 +337,7 @@ namespace cygi::assistant
             auto result=std::filesystem::path(folder)/L"CyGPUInspector"/L"AssistantHistory";CoTaskMemFree(folder);return result;
         }
         std::string HistoryId() const {return cymcp::sha256(std::to_string(static_cast<int>(config.kind))+config.model+config.endpoint);}
-        std::shared_ptr<cymcp::Provider> Make(std::shared_ptr<const cymcp::Registry> tools={}) {
+        std::shared_ptr<cymcp::Provider> Make(std::shared_ptr<const cymcp::Registry> tools={}, const cymcp::Json& native_mcp = cymcp::Json::object()) {
             cymcp::ProviderConfig c;c.tools=std::move(tools);c.api_key=config.key;
             std::string id;
             if(IsCli(config.kind)) {
@@ -339,7 +345,11 @@ namespace cygi::assistant
                 c.process.executable=FindCli(config.kind==ProviderKind::codex_cli?"codex":"claude");
                 if(config.kind==ProviderKind::codex_cli)c.process.arguments={"-c","features.shell_tool=false","-c","mcp_servers={}","-c","web_search=\"disabled\""};
                 c.settings={{"deferred_tools",config.deferred_tools},{"sandbox","read-only"},{"approval_policy","never"},{"allowed_tools",cymcp::Json::array()},{"setting_sources",""}};
-                // Claude's CLI cannot use dynamic SDK tools. It keeps the host JSON tool loop.
+                if(config.kind==ProviderKind::claude_cli) {
+                    c.tools.reset(); // Claude supports native MCP, not dynamic tools.
+                    c.settings["mcp_servers"]=native_mcp;
+                    if(!native_mcp.empty()) c.process.arguments={"--allowedTools","mcp__cygpu__*"};
+                }
             } else {
                 ValidateEndpoint(config.endpoint);id="openai-compatible";
                 std::string base=config.endpoint;const std::string suffix="/chat/completions";
@@ -352,7 +362,7 @@ namespace cygi::assistant
         explicit SdkProvider(ProviderConfig c):config(std::move(c)){
             if(config.remember_history){cymcp::ConversationStore store(HistoryDirectory());const auto file=HistoryDirectory()/(HistoryId()+".json");if(std::filesystem::exists(file))checkpoint=store.load(HistoryId());}
         }
-        void ResetHistory() override {std::unique_lock<std::mutex> guard(chat_mutex,std::try_to_lock);if(!guard.owns_lock())throw Error("Previous conversation turn is still stopping.");if(config.remember_history)cymcp::ConversationStore(HistoryDirectory()).erase(HistoryId());checkpoint=nullptr;}
+        void ResetHistory() override {std::unique_lock<std::mutex> guard(chat_mutex,std::try_to_lock);if(!guard.owns_lock())throw Error("Previous conversation turn is still stopping.");if(config.remember_history)cymcp::ConversationStore(HistoryDirectory()).erase(HistoryId());checkpoint=nullptr;tool_resources.reset();exposure_options.reset();}
         Json RestoredHistory() const override {
             Json out=Json::Array();if(!checkpoint.is_object())return out;
             for(const auto& msg:checkpoint.value("messages",cymcp::Json::array())){
@@ -367,11 +377,38 @@ namespace cygi::assistant
             catch(const std::exception&){throw Error("Provider connection failed. Check the executable, endpoint and authentication.");}
         }
         std::string Describe() const override {return std::string(ProviderName(config.kind))+" (CyMCPSDK; "+(config.model.empty()?"default model":config.model)+")";}
-        bool UsesNativeTools() const override {return config.kind!=ProviderKind::claude_cli;}
+        bool UsesNativeTools() const override {return true;}
         std::string NativeChat(std::shared_ptr<const cymcp::Registry> tools,const std::string& system,const std::string& input,Cancellation& cancel,const std::function<void(const std::string&)>& progress) override {
             const bool chat=static_cast<bool>(tools);std::unique_lock<std::mutex> guard(chat_mutex,std::defer_lock);if(chat)guard.lock();
             try {
-                auto p=Make(std::move(tools));cymcp::Conversation conversation(p,config.model,system);
+                std::unique_ptr<cygi::ToolExposure> exposure;
+                std::unique_ptr<cymcp::McpServer> mcp;
+                std::unique_ptr<cymcp::LocalHttpServer> http;
+                cymcp::Json native_mcp=cymcp::Json::object();
+                if(tools) {
+                    if(!exposure_options)exposure_options=cygi::ReadToolExposureOptions();
+                    if(config.deferred_tools || exposure_options->code_mode || !exposure_options->gateway.documentation.empty()) {
+                        exposure=std::make_unique<cygi::ToolExposure>(tools,*exposure_options,tool_resources);
+                        tool_resources=exposure->resources();
+                        tools=exposure->tools();
+                    }
+                    if(config.kind==ProviderKind::claude_cli) {
+                        cymcp::McpServerOptions options;if(exposure)options.resources=exposure->resources();
+                        mcp=std::make_unique<cymcp::McpServer>(*tools,"CyGPUInspectorAssistant",options);
+                        const auto token=cymcp::random_token(32);
+                        // Keep the turn's cancellation and private resource owner on this route.
+                        auto endpoint=[&](const auto& request,const cymcp::CallContext& peer) {
+                            auto context=peer;context.cancellation=cancel.sdk;
+                            context.principal="assistant";
+                            return mcp->handle(request,context);
+                        };
+                        cymcp::LocalMcpEndpoint route;route.handler=endpoint;
+                        http=std::make_unique<cymcp::LocalHttpServer>(token,endpoint,2,cymcp::provider_message_limit,route);
+                        const auto port=http->start(0);
+                        native_mcp["cygpu"]={{"type","http"},{"url","http://127.0.0.1:"+std::to_string(port)+"/mcp"},{"headers",{{"Authorization","Bearer "+token}}}};
+                    }
+                }
+                auto p=Make(std::move(tools),native_mcp);cymcp::Conversation conversation(p,config.model,system);
                 if(p->uses_host_history()&&!p->uses_native_turn_context()){
                     cymcp::ContextOptions window;window.max_bytes=static_cast<size_t>(std::max(0,config.context_bytes));conversation.configure_context(window);
                 }

@@ -93,6 +93,8 @@ set(CYUI_MODULES "CodeEditor;Timeline;Plots;Images;Inspector;Diagnostics;Documen
 add_subdirectory(${CYGI_THIRDPARTY}/CyUI ${CMAKE_CURRENT_BINARY_DIR}/CyUI)
 
 add_executable(CyGPUInspectorApp WIN32 ${CYGI_APP_SOURCES})
+add_dependencies(CyGPUInspectorApp CyGPUInspectorMcpDocumentation)
+cymcp_insight_application(CyGPUInspectorApp)
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR}/Source PREFIX "Source" FILES ${CYGI_APP_SOURCES})
 source_group("ThirdParty\\imgui" FILES ${CYGI_IMGUI_SOURCES})

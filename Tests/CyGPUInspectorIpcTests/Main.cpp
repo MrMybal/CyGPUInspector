@@ -86,7 +86,7 @@ namespace
 			startup.hStdOutput = child_stdout_write;
 			startup.hStdError = child_stdout_write;
 
-			std::wstring command = L"\"" + executable.wstring() + L"\"";
+			std::wstring command = L"\"" + executable.wstring() + L"\" mcp-full";
 			const BOOL started = CreateProcessW(nullptr, command.data(), nullptr, nullptr, TRUE,
 				CREATE_NO_WINDOW, nullptr, nullptr, &startup, &m_process);
 

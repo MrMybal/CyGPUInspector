@@ -1,6 +1,6 @@
 # CyInstaller integration
 
-CyGPUInspector 0.5.3 uses the published Windows x64 CyInstaller 0.1.0 engine at revision `410d520f2f7298f61f8046b27d1e7ce0f338a37a`. `.cyinstaller/UPSTREAM.json` pins the release archive and both executable hashes. The permanent application ID remains `mrmybal.cygpuinspector`, and the public distribution repository remains `MrMybal/CyGPUInspector`.
+CyGPUInspector 0.5.4 uses the published Windows x64 CyInstaller 0.1.1 engine at revision `6026757a0f239acae66dffa23233177b0d38a8c7`, preserving the engine already distributed with the refreshed 0.5.3 release. `.cyinstaller/UPSTREAM.json` pins the release archive and both executable hashes. The permanent application ID remains `mrmybal.cygpuinspector`, and the public distribution repository remains `MrMybal/CyGPUInspector`.
 
 ## Verification and transition
 
@@ -16,7 +16,7 @@ Earlier 0.5.3 packages proposed `CyGPUInspector-Managed`. Correcting the default
 
 Relocation is optional. For an existing GitHub-mode installation, close the application, independently back up configuration/data and external projects, run its own `_cyinstall/cyinstall.exe uninstall --clean --keep config,data --yes`, verify the canonical destination is available, then run the corrected setup. The same identity, user scope, trust policy and existing data paths are reused. Keep the backup until the application opens its settings and files successfully. The human manual includes this procedure in both languages under Installation.
 
-The packaging correction follows CyInstaller main at `d0d6ae28e4cbcf3139e97bcb7a42d1e33fa17e79`, including AGENTS.md and the French integration guide. The engine itself remains the pinned published 0.1.0 binary pair.
+The packaging correction follows CyInstaller main at `d0d6ae28e4cbcf3139e97bcb7a42d1e33fa17e79`, including AGENTS.md and the French integration guide. The 0.5.4 update preserves the published 0.1.1 binary pair already used by the refreshed 0.5.3 release.
 
 ## Portable layout and data
 

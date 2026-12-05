@@ -548,19 +548,19 @@ namespace
     void TestHttp(FakeApi &api, const std::filesystem::path& scratch_root, const char* companion=nullptr) {
         std::printf("SDK HTTP start\n");
         TestHistoryDirectory history(scratch_root);
-        ProviderConfig config;config.kind=ProviderKind::local_api;config.endpoint=api.Url();config.model="test-model";config.deferred_tools=false;config.remember_history=true;config.history_directory=history.Path();
+        ProviderConfig config;config.kind=ProviderKind::local_api;config.endpoint=api.Url();config.model="test-model";config.deferred_tools=true;config.remember_history=true;config.history_directory=history.Path();
         auto provider=CreateProvider(config);Cancellation cancel;
         try{provider->Check(cancel);}catch(const Error& e){std::printf("SDK check error: %s\n",e.what());Check(false,"SDK connection");return;}Check(provider->UsesNativeTools(),"SDK native tools are available for the HTTP provider");
-        api.Push({200,R"({"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"call-1","type":"function","function":{"name":"disable_shader","arguments":"{\"shader_id\":7}"}}]},"finish_reason":"tool_calls"}]})","",0});
+        api.Push({200,R"({"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"call-1","type":"function","function":{"name":"cy_tools_call","arguments":"{\"name\":\"shaders.disable_shader\",\"arguments\":{\"shader_id\":7}}"}}]},"finish_reason":"tool_calls"}]})","",0});
         api.Push({200,R"({"choices":[{"message":{"role":"assistant","content":"Shader disabled."},"finish_reason":"stop"}]})","",0});
         std::unique_ptr<cymcp::McpClient> live;
-        if(companion){cymcp::ProcessOptions options;options.executable=std::filesystem::u8path(companion);live=std::make_unique<cymcp::McpClient>(options);live->connect();}
+        if(companion){cymcp::ProcessOptions options;options.executable=std::filesystem::u8path(companion);options.arguments={"mcp-full"};live=std::make_unique<cymcp::McpClient>(options);live->connect();}
         AgentHost host;std::string streamed;host.progress=[&](const std::string& text){streamed=text;};int changes=0;host.call_tool=[&](const std::string& name,const Json& args){Json result=Json::Object();result["ok"]=Json(true);result["result"]=Json::Object();if(name=="disable_shader"&&args["shader_id"].AsUInt32()==7)++changes;
         if(live){auto wire=live->call_tool(name,cymcp::parse_json(args.Write(-1)));if(wire.value("isError",false))throw std::runtime_error(wire.dump());Json::Parse(wire.at("content")[0].at("text").get<std::string>(),result);}return result;};
         AgentRequest request;request.text="Disable shader 7";auto reply=RunChat(*provider,request,host,cancel);
         Check(!streamed.empty(),"SDK text deltas reach the presentation callback");
         Check(reply.text=="Shader disabled."&&changes==1,"SDK Conversation invokes the host operation exactly once");
-        api.Push({200,R"({"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"call-2","type":"function","function":{"name":"disable_shader","arguments":"{\"shader_id\":7}"}}]},"finish_reason":"tool_calls"}]})","",0});
+        api.Push({200,R"({"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"call-2","type":"function","function":{"name":"cy_tools_call","arguments":"{\"name\":\"shaders.disable_shader\",\"arguments\":{\"shader_id\":7}}"}}]},"finish_reason":"tool_calls"}]})","",0});
         api.Push({200,R"({"choices":[{"message":{"role":"assistant","content":"Denied."},"finish_reason":"stop"}]})","",0});
         request.mode=PermissionMode::ask;host.approve=[](const auto&,const auto&,const auto&){return false;};
         RunChat(*provider,request,host,cancel);Check(changes==1,"SDK tool path respects a refused host approval");
@@ -584,6 +584,25 @@ namespace
         Check(sent,"SDK cancellation fixture reached the provider");
         stopped.Cancel();Check(pending.get(),"SDK cancellation interrupts a pending streamed request");
         api.Push({401,"{}","",0});bool failed=false;try{RunChat(*provider,request,host,cancel);}catch(const Error&){failed=true;}Check(failed,"SDK provider error reaches the host");
+        // The pre-existing discovery opt-out still supplies the original complete catalogue.
+        struct EnvironmentOverride {
+            std::string name, previous;
+            EnvironmentOverride(const char* key,const std::string& value):name(key) {
+                if(const auto old=std::getenv(key))previous=old;
+                _putenv_s(key,value.c_str());
+            }
+            ~EnvironmentOverride(){_putenv_s(name.c_str(),previous.c_str());}
+        };
+        TestHistoryDirectory full_options(scratch_root);
+        const auto full_config=full_options.Path()/"gateway.json";
+        {std::ofstream file(full_config);file<<R"({"code_mode":false,"documentation":{"enabled":false}})";}
+        EnvironmentOverride no_code("CYGI_MCP_CODE_MODE","0"), no_docs("CYGI_MCP_CONFIG",cymcp::path_utf8(full_config));
+        config.deferred_tools=false;config.remember_history=false;
+        auto full_provider=CreateProvider(config);
+        api.Push({200,R"({"choices":[{"message":{"role":"assistant","content":null,"tool_calls":[{"id":"full-1","type":"function","function":{"name":"get_session","arguments":"{}"}}]},"finish_reason":"tool_calls"}]})","",0});
+        api.Push({200,R"({"choices":[{"message":{"role":"assistant","content":"Session read."},"finish_reason":"stop"}]})","",0});
+        Check(RunChat(*full_provider,request,host,cancel).text=="Session read.","Discovery opt-out retains direct operation calls");
+        Check(cymcp::parse_json(api.Requests().back().body).at("tools").size()==111,"Discovery opt-out retains all original schemas");
     }
 
 	void TestAssistant(FakeApi &api)

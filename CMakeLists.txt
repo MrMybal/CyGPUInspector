@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(CyGPUInspector VERSION 0.5.3 LANGUAGES CXX)
+project(CyGPUInspector VERSION 0.5.4 LANGUAGES CXX)
 
 # ---------------------------------------------------------------------------
 # CyGPUInspector — GPU frame, shader and resource inspector powered by ReShade
@@ -35,7 +35,7 @@ option(CYGI_BUILD_APP "Build the standalone application" ON)
 option(CYGI_BUILD_TESTS "Build the self tests and the fake session tool" ON)
 option(CYGI_BUILD_MCP "Build the local MCP server" ON)
 
-set(CYGI_OUTPUT_DIR "${CMAKE_SOURCE_DIR}/bin/$<CONFIG>")
+set(CYGI_OUTPUT_DIR "${CMAKE_SOURCE_DIR}/bin/$<CONFIG>" CACHE STRING "Application output directory")
 
 add_compile_definitions(NOMINMAX _CRT_SECURE_NO_WARNINGS)
 add_compile_options(/W4 /permissive- /Zc:__cplusplus /utf-8 /MP /EHsc)
@@ -57,14 +57,35 @@ set(CYMCP_BUILD_EXAMPLES OFF CACHE BOOL "Host supplies its own commands" FORCE)
 set(CYMCP_BUILD_TESTS OFF CACHE BOOL "Host integration tests" FORCE)
 set(CYMCP_BUILD_CHAT_UI OFF CACHE BOOL "Host retains its existing conversation panel" FORCE)
 set(CYMCP_BUILD_CHAT_APP OFF CACHE BOOL "No SDK example in the application" FORCE)
+option(CYMCP_BUILD_CODE_MODE "Build embedded JavaScript tool orchestration" ON)
 add_subdirectory("${CYGI_CYMCPSDK_SOURCE_DIR}" "${CMAKE_BINARY_DIR}/CyMCPSDK" EXCLUDE_FROM_ALL)
 add_subdirectory(CyGPUInspectorCore)
 add_library(CyGPUInspectorInstaller STATIC Integration/InstallerService.cpp)
 target_include_directories(CyGPUInspectorInstaller PUBLIC Integration)
 target_link_libraries(CyGPUInspectorInstaller PUBLIC CyMCP::Platform)
-add_library(CyGPUInspectorOperations STATIC Integration/Operations.cpp)
+add_library(CyGPUInspectorOperations STATIC Integration/Operations.cpp Integration/ToolExposure.cpp)
 target_include_directories(CyGPUInspectorOperations PUBLIC Integration)
 target_link_libraries(CyGPUInspectorOperations PUBLIC CyMCP::Core CyGPUInspectorCore)
+target_link_libraries(CyGPUInspectorOperations PUBLIC CyMCP::Insight)
+if(CYMCP_BUILD_CODE_MODE)
+    target_link_libraries(CyGPUInspectorOperations PUBLIC CyMCP::CodeMode)
+endif()
+set(CYGI_DEFAULT_CODE_MODE false)
+if(CYMCP_BUILD_CODE_MODE)
+    set(CYGI_DEFAULT_CODE_MODE true)
+endif()
+file(READ "${CMAKE_SOURCE_DIR}/Docs/examples/mcp-sdk080.json" CYGI_DEFAULT_MCP_CONFIG)
+string(REPLACE "\"code_mode\": true" "\"code_mode\": ${CYGI_DEFAULT_CODE_MODE}" CYGI_DEFAULT_MCP_CONFIG "${CYGI_DEFAULT_MCP_CONFIG}")
+file(WRITE "${CMAKE_BINARY_DIR}/mcp-config.json" "${CYGI_DEFAULT_MCP_CONFIG}")
+add_custom_target(CyGPUInspectorMcpDocumentation ALL
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CYGI_OUTPUT_DIR}/MCP"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/Docs/AgentGuide.md" "${CMAKE_SOURCE_DIR}/Docs/CyMCPSDK.md" "${CYGI_OUTPUT_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_SOURCE_DIR}/Docs/examples/mcp-sdk080.json" "${CYGI_OUTPUT_DIR}/MCP/mcp-sdk080.json"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_BINARY_DIR}/mcp-config.json" "${CYGI_OUTPUT_DIR}/MCP/config.json"
+    VERBATIM)
 add_subdirectory(CyGPUInspectorDecompiler)
 add_subdirectory(CyGPUInspectorDatabase)
 if(CYGI_BUILD_ADDON)

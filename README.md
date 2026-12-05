@@ -13,8 +13,8 @@
     </td>
     <td width="300" align="right" valign="top">
       <p><sub>Application license</sub><br><a href="LICENSE"><strong>AGPL-3.0-or-later</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.5.3</strong></a><br><strong>ALPHA — EXPERIMENTAL</strong></p>
-      <p><a href="https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.3/CyGPUInspector-0.5.3-win-x64-portable.zip"><strong>Download</strong></a><br><sub>Windows x64 · portable</sub></p>
+      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.5.4</strong></a><br><strong>ALPHA — EXPERIMENTAL</strong></p>
+      <p><a href="https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.4/CyGPUInspector-0.5.4-win-x64-portable.zip"><strong>Download</strong></a><br><sub>Windows x64 · portable</sub></p>
     </td>
   </tr>
 </table>
@@ -25,7 +25,7 @@ A GPU frame debugger and profiler for developers and modders working with Direct
 Inspect shaders, resources and timings, reconstruct HLSL and compare saved frames. **ReShade is
 the capture agent inside the game**; analysis runs in a separate Windows application.
 
-> **ALPHA — EXPERIMENTAL · 0.5.3**
+> **ALPHA — EXPERIMENTAL · 0.5.4**
 >
 > Available for testing and feedback; features and compatibility may be incomplete. This release
 > adds CyInstaller updates for installed and autonomous portable copies, CyUI 1.3.0 and CyDoc 0.2.0. Read the
@@ -81,13 +81,13 @@ Reconstructed HLSL is not the original source.
 
 ## Installation
 
-The 0.5.3 manual is bundled with the application and available as a
-[complete offline HTML download](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.3/CyGPUInspector-Documentation-0.5.3.zip).
+The 0.5.4 manual is bundled with the application and available as a
+[complete offline HTML download](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.4/CyGPUInspector-Documentation-0.5.4.zip).
 The GitHub Pages link above still serves the previous deployment while deployment is manual.
 
-Choose the [Windows x64 installer](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.3/CyGPUInspector-0.5.3-win-x64-setup.exe) or the [complete autonomous portable ZIP](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.3/CyGPUInspector-0.5.3-win-x64-portable.zip). Both include the local CyInstaller engine. Help > Check for updates and Help > Open update window use that copy’s engine. Save your work before accepting an update.
+Choose the [Windows x64 installer](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.4/CyGPUInspector-0.5.4-win-x64-setup.exe) or the [complete autonomous portable ZIP](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.4/CyGPUInspector-0.5.4-win-x64-portable.zip). Both include the local CyInstaller engine. Help > Check for updates and Help > Open update window use that copy’s engine. Save your work before accepting an update.
 
-The installer proposes `CyGPUInspector` in your personal Programs folder and lets you choose another writable location. Existing installations keep their current folder during repair or update. The corrected 0.5.3 packaging retains the published application payload for repair compatibility; the updated installation instructions are in the offline manual download above. See [existing installations and optional relocation](Docs/CyInstaller.md#installation-folder-and-existing-installations). An occupied destination requires a backed-up, supported uninstall/migration before setup.
+The installer proposes `CyGPUInspector` in your personal Programs folder and lets you choose another writable location. Existing installations keep their current folder during repair or update. Version 0.5.4 rebuilds the native binaries with Code Mode and on-demand documentation enabled. Updates preserve the declared settings and data. See [existing installations and optional relocation](Docs/CyInstaller.md#installation-folder-and-existing-installations). An occupied destination requires a backed-up, supported uninstall/migration before setup.
 
 Updates use the configured public GitHub repository, HTTPS and SHA-256 integrity checks, with `signing.mode: github`. No release signature or Authenticode signature is claimed. Keep `_cyinstall/` with the program. Moving a portable folder preserves its independence; settings and data stay under `App/`. Payload ZIPs are for the updater; download the file ending in **-portable.zip** for normal use.
 
@@ -96,7 +96,7 @@ For a portable 0.5.1 or earlier, extract into a new folder and copy only your se
 The published application is **Windows x64**. Live capture requires a supported Direct3D 11/12
 game and ReShade with **full add-on support**. Vulkan and OpenGL are not supported.
 
-1. [Download CyGPUInspector 0.5.3](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.3/CyGPUInspector-0.5.3-win-x64-portable.zip)
+1. [Download CyGPUInspector 0.5.4](https://github.com/MrMybal/CyGPUInspector/releases/download/v0.5.4/CyGPUInspector-0.5.4-win-x64-portable.zip)
    and extract the **entire** archive into a writable folder.
 2. Start `App/CyGPUInspectorApp.exe`. Keep `Lang/`, `Documentation/` and the supplied compiler
    DLLs beside it; retain the package's `LICENCES/` notices.
@@ -106,7 +106,7 @@ game and ReShade with **full add-on support**. Vulkan and OpenGL are not support
    start the game and connect from **Connections**.
 
 See the [installation guide](https://mrmybal.github.io/CyGPUInspector/manual/Documentation.html#/en/installation)
-and [release notes/checksum](https://github.com/MrMybal/CyGPUInspector/releases/tag/v0.5.3).
+and [release notes/checksum](https://github.com/MrMybal/CyGPUInspector/releases/tag/v0.5.4).
 Preserve your settings, layout, shader database, game profiles and captures when updating.
 Configurations without an explicit MCP profile migrate to Free; existing selections are retained.
 Open **MCP** to enable/disable local HTTP, copy its actual address or choose another access profile.
@@ -184,7 +184,7 @@ CyGPUInspector uses the **[GNU Affero General Public License v3 or later](LICENS
 | [SPIR-V headers](https://github.com/KhronosGroup/SPIRV-Headers), [glslang](https://github.com/KhronosGroup/glslang), [RenderDoc](https://github.com/baldurk/renderdoc) | [Khronos](LICENCES/SPIRV-Headers/LICENSE) · [BSD-3-Clause](LICENCES/glslang-SPIR-V-builder/LICENSE.txt) · [MIT](LICENCES/RenderDoc-bitcode-reader/LICENSE.txt) | Components inside dxil-spirv: headers, SPIR-V builder and LLVM bitcode reader. |
 | [DirectX Shader Compiler](https://github.com/microsoft/DirectXShaderCompiler) | [Distribution terms](https://github.com/microsoft/DirectXShaderCompiler/blob/main/LICENSE.TXT) | Bundled dxcompiler.dll: LLVM/NCSA and MIT. dxil.dll: separate Microsoft Software License Terms. Full texts accompany release DLLs. |
 | Windows `d3dcompiler_47.dll` | Microsoft Windows | System DXBC compiler, disassembler and reflection. |
-| [CyMCPSDK 0.7.5](https://github.com/MrMybal/CyMCPSDK) | [MIT](LICENCES/CyMCPSDK/LICENSE.txt) · [notices](LICENCES/CyMCPSDK/THIRD_PARTY_NOTICES.md) | Native operation registry, CLI, MCP and provider conversations. |
+| [CyMCPSDK 0.8.0](https://github.com/MrMybal/CyMCPSDK) | [MIT](LICENCES/CyMCPSDK/LICENSE.txt) · [notices](LICENCES/CyMCPSDK/THIRD_PARTY_NOTICES.md) | Native operation registry, CLI, MCP and provider conversations. |
 | [CyInstaller 0.1.0](https://github.com/MrMybal/CyInstaller) | [MIT](LICENCES/CyInstaller/LICENSE.txt) · [notices](LICENCES/CyInstaller/UPSTREAM.json) | Local installation and per-copy updates; GitHub/HTTPS/SHA-256 verification. |
 | [CyDoc 0.2.0](https://github.com/MrMybal/CyDoc) | [MIT](LICENCES/CyDoc/LICENSE.txt) | Local documentation reader; image and graph modules. |
 | [marked](https://github.com/markedjs/marked), [PrismJS](https://github.com/PrismJS/prism), [esbuild](https://github.com/evanw/esbuild) | [MIT: marked](LICENCES/CyDoc/marked-LICENSE.md) · [PrismJS](LICENCES/CyDoc/prismjs-LICENSE) · [esbuild](LICENCES/CyDoc/esbuild-LICENSE.md) | Build-time Markdown, highlighting and bundling; not an installed documentation service. |

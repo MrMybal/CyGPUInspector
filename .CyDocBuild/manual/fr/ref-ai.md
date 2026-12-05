@@ -7,7 +7,7 @@ previous: ai
 next:
 order: 19
 parent: ai
-sourceRevision: e7a9f27e1071
+sourceRevision: a2adf3431023
 ---
 
 # IA {#ai}
@@ -24,7 +24,7 @@ Les appels au fournisseur tournent sur des workers ; les opérations passent par
 ## Le panneau Assistant IA {#the-ai-assistant-panel}
 
 Ouvrez **Affichage > Assistant IA**. Les onglets Tchat, Options et Connexion présentent le fournisseur,
-les requêtes, les approbations et la conversation. CyMCPSDK 0.7.5 fournit les connexions, le streaming
+les requêtes, les approbations et la conversation. CyMCPSDK 0.8.0 fournit les connexions, le streaming
 et l'état des conversations.
 
 ### Connexion {#connection}
@@ -32,7 +32,7 @@ et l'état des conversations.
 | Fournisseur | Intégration | Vérification de connexion |
 |---|---|---|
 | Codex CLI | Session app-server native, outils applicatifs enregistrés et connexion CLI existante | Démarrage et dialogue app-server |
-| Claude Code CLI | Fournisseur SDK avec boucle JSON bornée de l'hôte, connexion CLI existante | Exécutable et version CLI |
+| Claude Code CLI | Connexion MCP native vers un endpoint hôte temporaire authentifié, connexion CLI existante | Exécutable et version CLI |
 | API compatible OpenAI | Appels de fonctions natifs et réponses en streaming | Découverte HTTP des modèles, sans réponse de tchat générée |
 | API locale | Même intégration HTTP avec un service local existant | Même découverte des modèles |
 
@@ -51,8 +51,8 @@ dans les erreurs.
 ### Tchat {#chat}
 
 Envoyez une demande précise avec **Envoyer** ou Ctrl+Entrée. Codex et HTTP utilisent les outils
-natifs ; Claude renvoie une réponse ou une demande d'outil JSON par étape. Chaque mutation consomme
-le budget d'opérations.
+natifs du SDK ; Claude accède au même registre hôte par MCP natif. Chaque API applicative,
+y compris dans Code Mode, conserve les budgets ordinaires d'appels et de mutations.
 
 | Mode de permission | Outils par message | Opérations par message | Approbation |
 |---|---|---|---|
@@ -68,14 +68,15 @@ changements du jeu ou de l'espace de travail.
 
 Le tchat visible est conservé sans l'ancienne éviction à 32 messages. Pour les conversations SDK
 natives, la projection du contexte API possède une limite d'octets indépendante (0 = illimité) et
-préserve les groupes appel/résultat sans effacer l'historique complet. Les fournisseurs natifs gèrent
-leur contexte. La boucle Claude transmet un contexte récent borné à 16 messages et 24 000 caractères.
+préserve les groupes appel/résultat sans effacer l'historique complet. Codex et Claude gèrent leur contexte
+dans leurs sessions CLI natives.
 
 La conservation des checkpoints privés est désactivée par défaut. Activée pour les conversations SDK
 natives, elle utilise `CyGPUInspector/AssistantHistory/` dans le Local AppData de l'utilisateur,
-sans clé API. La boucle JSON Claude n'utilise pas ces checkpoints natifs. La restauration demande
+ou `App/AssistantHistory/` dans une copie portable, sans clé API. La restauration demande
 la session exacte ; une mutation échouée n'est jamais rejouée automatiquement. La découverte à la
-demande peut réduire le catalogue initial ; la découverte compacte dépend du seuil configuré.
+demande expose cinq outils passerelles, ou six avec Code Mode. Sa désactivation conserve le
+catalogue complet, sauf si Code Mode ou la documentation sélectionne explicitement une passerelle.
 
 ### Ce qui est envoyé {#what-is-sent}
 

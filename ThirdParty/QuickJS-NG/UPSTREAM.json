@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/quickjs-ng/quickjs",
+  "version": "0.18.0",
+  "revision": "d7215b0ad3fc2c562e8317fd9bca058fd4863804",
+  "note": "License snapshot only; engine compiled by CyMCPSDK CodeMode.cmake"
+}

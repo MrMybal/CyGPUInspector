@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.24)
+project(CyGPUInspectorPortableIntegration LANGUAGES CXX)
+# Validate the integration boundary independently of ReShade/DirectX.
+get_filename_component(CYGI_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+foreach(module HTTP PLATFORM MCP AI LOCAL EXAMPLES CHAT_UI CHAT_APP)
+    set(CYMCP_BUILD_${module} OFF CACHE BOOL "Portable Core integration" FORCE)
+endforeach()
+set(CYMCP_BUILD_TESTS ON CACHE BOOL "Exercise upstream contracts as well" FORCE)
+enable_testing()
+add_subdirectory("${CYGI_ROOT}/ThirdParty/CyMCPSDK" sdk)
+add_executable(CyGPUInspectorSdkTests ../CyMCPSDKIntegration.cpp
+    "${CYGI_ROOT}/Integration/Operations.cpp" "${CYGI_ROOT}/Integration/ToolExposure.cpp")
+target_include_directories(CyGPUInspectorSdkTests PRIVATE "${CYGI_ROOT}/Integration"
+    "${CYGI_ROOT}/CyGPUInspectorCore/Include")
+target_link_libraries(CyGPUInspectorSdkTests PRIVATE CyMCP::Core CyMCP::Insight)
+if(CYMCP_BUILD_CODE_MODE)
+    target_link_libraries(CyGPUInspectorSdkTests PRIVATE CyMCP::CodeMode)
+endif()
+cymcp_insight_application(CyGPUInspectorSdkTests)
+add_test(NAME HostSdkIntegration COMMAND CyGPUInspectorSdkTests)
+set_tests_properties(HostSdkIntegration PROPERTIES TIMEOUT 45)

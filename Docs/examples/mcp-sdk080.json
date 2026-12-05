@@ -1,0 +1,38 @@
+{
+  "code_mode": true,
+  "documentation": {
+    "enabled": true,
+    "entries": [
+      {
+        "id": "ai-guide",
+        "title": "CyGPUInspector agent guide",
+        "uri": "cygi://documentation/ai",
+        "kind": "ai",
+        "format": "markdown",
+        "mime_type": "text/markdown",
+        "language": "en",
+        "resource_file": "../AgentGuide.md"
+      },
+      {
+        "id": "app-manual",
+        "title": "Complete CyGPUInspector manual",
+        "uri": "https://mrmybal.github.io/CyGPUInspector/manual/Documentation.html#/en/mcp",
+        "reader_file": "../Documentation/Documentation.html",
+        "reader_fragment": "#/en/mcp",
+        "kind": "app",
+        "format": "cydoc",
+        "mime_type": "text/html",
+        "language": "en"
+      },
+      {
+        "id": "mcp-reference",
+        "title": "CyGPUInspector MCP and SDK reference",
+        "uri": "cygi://documentation/mcp",
+        "kind": "app",
+        "format": "markdown",
+        "mime_type": "text/markdown",
+        "resource_file": "../CyMCPSDK.md"
+      }
+    ]
+  }
+}

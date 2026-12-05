@@ -147,8 +147,12 @@ tools are build dependencies, not an installed reader service.
 
 ## CyMCPSDK and HTTP transport
 
-CyMCPSDK 0.7.5 is built from source revision `35d2d4fd85982d3d0ba278594e85fa37f325b4f2`
+CyMCPSDK 0.8.0 is built from source revision `ba03f643fd8173f9aae4e0b1b0e9c313300fe3a5`
 (MIT). The pinned source snapshot and notices are in `ThirdParty/CyMCPSDK`.
+Optional Code Mode statically compiles QuickJS-NG 0.18.0 (MIT), revision
+`d7215b0ad3fc2c562e8317fd9bca058fd4863804`. Optional tracing links one shared
+CyInsightLib 0.1.1 runtime (MIT), revision `bc844721f2c1be0d037cc506be4f7d0d921329a4`.
+Both full licenses are included under `LICENCES/CyMCPSDK/` and in packages.
 libcurl 8.23.0 is built statically from sources with Windows Schannel; source URL and archive
 SHA-256 are recorded in `ThirdParty/curl/UPSTREAM.json`, with the complete curl license in
 `ThirdParty/curl/COPYING`. These notices are included in local packages.

@@ -20,6 +20,8 @@
 #include <Windows.h>
 
 #include "Operations.hpp"
+#include "ToolExposure.hpp"
+#include "InsightSession.hpp"
 #include <cymcp/mcp.hpp>
 #include <cymcp/performance.hpp>
 #include <fstream>
@@ -91,6 +93,8 @@ namespace
 int main(int argc, char** argv)
 {
  using namespace cymcp;
+ cygi::InsightSession insight;
+ CYMCP_INSIGHT_SCOPE("CyGPUInspector/Companion");
  AppLink link; std::mutex link_mutex;
  auto operations=cygi::CreateOperations([&](const std::string& name,const Json& args,const CallContext& ctx){
   ctx.cancellation.check();std::lock_guard<std::mutex> guard(link_mutex);
@@ -107,7 +111,7 @@ int main(int argc, char** argv)
   McpServerOptions server_options;server_options.cache_ttl=std::chrono::milliseconds(setting("CYGI_MCP_CACHE_TTL_MS",30000,0,86400000));
   const std::string command=argc>1?argv[1]:"mcp";
   if(command=="--help"||command=="help") {
-   std::cout<<"CyGPUInspectorMCP [mcp | mcp-compact | list | describe NAME | invoke NAME JSON | invoke-file NAME FILE]\n"
+   std::cout<<"CyGPUInspectorMCP [mcp | mcp-compact | mcp-code | mcp-full | list | describe NAME | invoke NAME JSON | invoke-file NAME FILE]\n"
     <<"No arguments preserves MCP stdio mode. Calls address the running standalone's fixed local pipe.\n"
     <<"JSON stdout; diagnostics stderr. Exit: 0 success, 1 application failure, 2 usage/schema/connection error.\n";return 0;
   }
@@ -115,18 +119,22 @@ int main(int argc, char** argv)
   if(command=="describe"&&argc==3){std::cout<<operations->describe(argv[2]).dump()<<'\n';return 0;}
   if((command=="invoke"||command=="invoke-file")&&argc==4){
    std::string input=argv[3];if(command=="invoke-file"){std::ifstream f(std::filesystem::u8path(input));if(!f)throw Error("FileError","Cannot read arguments file");input.assign(std::istreambuf_iterator<char>(f),{});}
-   const auto result=operations->invoke(argv[2],parse_json(input));std::cout<<result.dump()<<'\n';
-   if(!result.value("ok",false)){std::cerr<<result.value("error","Operation failed")<<'\n';return 1;}return 0;
+   const std::string name=argv[2];
+   Json result;
+   if(name.rfind("cy_",0)==0 || name.find('.')!=std::string::npos) {
+    cygi::ToolExposure exposure(operations);
+    result=name.rfind("cy_",0)==0?exposure.tools()->invoke(name,parse_json(input)):
+     exposure.tools()->invoke("cy_tools_call",{{"name",name},{"arguments",parse_json(input)}});
+   } else result=operations->invoke(name,parse_json(input));
+   std::cout<<result.dump()<<'\n';
+   if(result.is_object()&&!result.value("ok",true)){std::cerr<<result.value("error","Operation failed")<<'\n';return 1;}return 0;
   }
-  if(command=="mcp-compact") {
-   ToolGatewayOptions gateway_options;
-   gateway_options.resources.chunk_bytes=setting("CYGI_MCP_CHUNK_BYTES",32768,256,1048576);
-   gateway_options.resources.max_stored_bytes=setting("CYGI_MCP_RESULT_BYTES",64*1024*1024,1024,256*1024*1024);
-   gateway_options.resources.result_ttl=std::chrono::milliseconds(setting("CYGI_MCP_RESULT_TTL_MS",300000,1,86400000));
-   ToolGateway gateway(operations,gateway_options);McpServerOptions options=server_options;options.resources=gateway.resources();
+  if((command=="mcp"||command=="mcp-compact"||command=="mcp-code")&&argc<=2) {
+   auto config=cygi::ReadToolExposureOptions();if(command=="mcp-code")config.code_mode=true;
+   cygi::ToolExposure gateway(operations,config);McpServerOptions options=server_options;options.resources=gateway.resources();
    McpServer server(*gateway.tools(),"CyGPUInspectorMCP",options);server.serve_stdio(std::cin,std::cout);return 0;
   }
-  if(command!="mcp"||argc>2)throw Error("UsageError","Use --help for command syntax");
+  if(command!="mcp-full"||argc>2)throw Error("UsageError","Use --help for command syntax");
   McpServer server(*operations,"CyGPUInspectorMCP",server_options);server.serve_stdio(std::cin,std::cout);return 0;
  } catch(const cymcp::Error& e){const auto message=cymcp::redact_error_message(e.what());if(argc>1&&std::string(argv[1]).rfind("invoke",0)==0)std::cout<<cymcp::Json{{"ok",false},{"error",message},{"code",e.code}}.dump()<<'\n';std::cerr<<message<<'\n';return e.code=="OperationFailed"?1:2;
  } catch(const std::exception& e){std::cerr<<cymcp::redact_error_message(e.what())<<'\n';return 2;}

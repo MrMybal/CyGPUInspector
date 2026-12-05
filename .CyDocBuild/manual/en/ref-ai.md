@@ -7,7 +7,7 @@ previous: ai
 next:
 order: 19
 parent: ai
-revision: e7a9f27e1071
+revision: a2adf3431023
 ---
 
 # AI {#ai}
@@ -24,14 +24,14 @@ Provider work runs on workers; application operations execute through the standa
 ## The AI assistant panel {#the-ai-assistant-panel}
 
 Open **View > AI assistant**. The Chat, Options and Connection tabs show provider state, requests,
-approvals and the conversation. CyMCPSDK 0.7.5 supplies providers, streaming and conversation state.
+approvals and the conversation. CyMCPSDK 0.8.0 supplies providers, streaming and conversation state.
 
 ### Connection {#connection}
 
 | Provider | Integration | Connection check |
 |---|---|---|
 | Codex CLI | Native app-server session with registered application tools; existing CLI login | app-server startup and handshake |
-| Claude Code CLI | SDK provider with the host's bounded JSON tool loop; existing CLI login | CLI executable/version check |
+| Claude Code CLI | Native MCP connection to an authenticated temporary host endpoint; existing CLI login | CLI executable/version check |
 | OpenAI-compatible API | Native function calls and streamed responses | HTTP model discovery, without a generated chat reply |
 | Local API | Same HTTP integration with an existing local service | Same model discovery |
 
@@ -48,8 +48,9 @@ provider kind or endpoint clears the entered key. Errors are redacted by the SDK
 
 ### Chat {#chat}
 
-Send a specific request with **Send** or Ctrl+Enter. Codex and HTTP use native tool calls; Claude
-uses one JSON reply or tool request per host-loop step. Every mutation consumes the operation budget.
+Send a specific request with **Send** or Ctrl+Enter. Codex and HTTP use native SDK tool calls; Claude
+uses the same host registry through native MCP. Every underlying application API, including calls
+inside Code Mode, retains the ordinary tool and mutation budgets.
 
 | Permission mode | Tool calls per message | Operations per message | Approvals |
 |---|---|---|---|
@@ -64,14 +65,15 @@ its SDK checkpoint after the provider is idle; it does not undo game or workspac
 
 The visible transcript is retained without the old 32-message eviction. For native SDK conversations,
 API context projection has an independent byte limit (0 means unlimited) and keeps tool-call/result
-groups together without deleting full history. Native providers manage their own context. The
-Claude host loop sends a bounded recent context (16 messages, 24,000 characters).
+groups together without deleting full history. Codex and Claude manage context inside
+their native CLI sessions.
 
 Private checkpoint retention is off by default. When enabled for native SDK conversations, it uses
-`CyGPUInspector/AssistantHistory/` under the current user's Local AppData, without API keys.
-Claude's host JSON loop does not use those native conversation checkpoints. Session restoration
+`CyGPUInspector/AssistantHistory/` under the current user's Local AppData, or `App/AssistantHistory/`
+in a portable copy, without API keys. Session restoration
 requests the exact session; a failed mutation is never automatically replayed. On-demand discovery
-can reduce the initial tool catalog; compact discovery is used above the configured threshold.
+exposes five gateway tools, or six with Code Mode. Its existing opt-out retains the full catalogue
+unless Code Mode or documentation explicitly selects a gateway.
 
 ### What is sent {#what-is-sent}
 

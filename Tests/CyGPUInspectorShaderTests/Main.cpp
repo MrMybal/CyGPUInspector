@@ -597,8 +597,8 @@ void main(uint3 id : SV_DispatchThreadID)
 				released = writer.Step(200);
 			Check(released, "once everything is read back, the add-on is told to release its copies");
 
-			// The worker writes asynchronously; the index comes once it has finished.
-			for (int i = 0; i < 200 && !std::filesystem::exists(folder / "capture.json"); ++i)
+			// Allow the asynchronous writer to finish while other CTest workers use the GPU/CPU.
+			for (int i = 0; i < 1000 && !std::filesystem::exists(folder / "capture.json"); ++i)
 			{
 				writer.Step(200);
 				std::this_thread::sleep_for(std::chrono::milliseconds(10));

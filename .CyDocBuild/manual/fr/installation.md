@@ -7,7 +7,7 @@ previous: welcome
 next: navigation
 order: 1
 parent: welcome
-sourceRevision: 77cfe0a9f3ca
+sourceRevision: 757c2ffd5208
 ---
 
 # Installation et première connexion {#installation-and-first-connection}
@@ -20,7 +20,7 @@ Une première installation refuse une destination non vide. Sauvegardez ses donn
 
 ### Installations existantes {#existing-installations}
 
-Le paquet 0.5.3 corrigé conserve les mêmes binaires applicatifs et la même version. Une installation en mode GitHub existante, y compris sous l’ancien défaut `CyGPUInspector-Managed`, continue d’y fonctionner. Réparation et mise à jour utilisent son emplacement enregistré ; changer le défaut ne la déplace pas. Ne renommez pas son dossier et ne modifiez pas ses reçus ou son registre. Un repaquetage de même version n’est pas proposé comme une nouvelle version applicative.
+La version 0.5.4 est une nouvelle mise à jour applicative avec des binaires natifs recompilés, proposée aux installations 0.5.3 compatibles. Le précédent correctif de paquetage 0.5.3 conservait la même version applicative. Une installation en mode GitHub existante, y compris sous l’ancien défaut `CyGPUInspector-Managed`, continue d’y fonctionner. Réparation et mise à jour utilisent son emplacement enregistré ; changer le défaut ne la déplace pas. Ne renommez pas son dossier et ne modifiez pas ses reçus ou son registre. Un repaquetage de même version n’est pas proposé comme une nouvelle version applicative.
 
 Revenir au dossier normal est facultatif. Pour le faire en conservant les données :
 

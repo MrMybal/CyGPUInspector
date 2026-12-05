@@ -25,7 +25,10 @@ bool McpHttpHost::Start(const McpAccessConfig& config, const std::string& token,
             }
             return result.get();
         }, std::move(policy));
-        mcp_ = std::make_unique<cymcp::McpServer>(*registry_, "CyGPUInspector");
+        exposure_ = std::make_unique<ToolExposure>(registry_);
+        cymcp::McpServerOptions options;
+        options.resources = exposure_->resources();
+        mcp_ = std::make_unique<cymcp::McpServer>(*exposure_->tools(), "CyGPUInspector", options);
         auto endpoint = [this](const auto& json, const auto& ctx) { return mcp_->handle(json, ctx); };
         cymcp::LocalMcpEndpoint advertisement;
         advertisement.name = "CyGPUInspector";
@@ -47,7 +50,7 @@ void McpHttpHost::Stop() {
     stopping_ = true;
     if (mcp_) mcp_->cancel_all();
     if (http_) http_->stop();
-    http_.reset(); mcp_.reset(); registry_.reset(); port_ = 0;
+    http_.reset(); mcp_.reset(); exposure_.reset(); registry_.reset(); port_ = 0;
     std::lock_guard lock(mutex_); pending_.clear();
 }
 void McpHttpHost::Pump(const OperationHandler& handler) {

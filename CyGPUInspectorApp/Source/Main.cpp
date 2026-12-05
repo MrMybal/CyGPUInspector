@@ -7,6 +7,7 @@
 // Copyright (C) 2026 Cyberalien. Licensed under the GNU AGPL v3 or later.
 #include "App/Application.hpp"
 #include "InstallerService.hpp"
+#include "InsightSession.hpp"
 #include <CyGPUInspectorCore/ApplicationPaths.hpp>
 #include "Resource.h"
 
@@ -334,6 +335,8 @@ namespace
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR, int)
 {
+    cygi::InsightSession insight;
+    CYMCP_INSIGHT_SCOPE("CyGPUInspector/Application");
     cygi::ApplicationPaths paths;
     try { paths = cygi::CurrentApplicationPaths(); }
     catch (const std::exception& e) { MessageBoxA(nullptr, e.what(), "CyGPUInspector - installation repair", MB_OK | MB_ICONERROR); return 2; }

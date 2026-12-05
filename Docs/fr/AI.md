@@ -1,26 +1,27 @@
-# IA
 
-## Position dans l'outil
+# IA {#ai}
+
+## Position dans l'outil {#where-it-sits-in-the-tool}
 
 L'application n'embarque aucun modèle. L'assistant intégré et les agents MCP externes utilisent les
 mêmes 111 opérations : 34 outils GPU et 77 opérations applicatives. Ils peuvent inspecter une frame,
 sélectionner panneaux et filtres, éditer le HLSL, gérer notes et mods et piloter les captures dans
-les limites accordées par l'hôte. Consultez le [guide d'automatisation](../Automation.md).
-Les conversations MCP externes restent dans leur client ; voir le [transport MCP](MCP.md).
+les limites accordées par l'hôte. Consultez le [guide d'automatisation](doc:automation).
+Les conversations MCP externes restent dans leur client ; voir le [transport MCP](doc:ref-mcp).
 Les appels au fournisseur tournent sur des workers ; les opérations passent par le standalone.
 
-## Le panneau Assistant IA
+## Le panneau Assistant IA {#the-ai-assistant-panel}
 
 Ouvrez **Affichage > Assistant IA**. Les onglets Tchat, Options et Connexion présentent le fournisseur,
-les requêtes, les approbations et la conversation. CyMCPSDK 0.7.5 fournit les connexions, le streaming
+les requêtes, les approbations et la conversation. CyMCPSDK 0.8.0 fournit les connexions, le streaming
 et l'état des conversations.
 
-### Connexion
+### Connexion {#connection}
 
 | Fournisseur | Intégration | Vérification de connexion |
 |---|---|---|
 | Codex CLI | Session app-server native, outils applicatifs enregistrés et connexion CLI existante | Démarrage et dialogue app-server |
-| Claude Code CLI | Fournisseur SDK avec boucle JSON bornée de l'hôte, connexion CLI existante | Exécutable et version CLI |
+| Claude Code CLI | Connexion MCP native vers un endpoint hôte temporaire authentifié, connexion CLI existante | Exécutable et version CLI |
 | API compatible OpenAI | Appels de fonctions natifs et réponses en streaming | Découverte HTTP des modèles, sans réponse de tchat générée |
 | API locale | Même intégration HTTP avec un service local existant | Même découverte des modèles |
 
@@ -36,11 +37,11 @@ préférences fournisseur, modèle et URL peuvent être conservées dans `CyGPUI
 Changer le type de fournisseur ou l'URL efface la clé saisie. Le SDK masque les informations sensibles
 dans les erreurs.
 
-### Tchat
+### Tchat {#chat}
 
 Envoyez une demande précise avec **Envoyer** ou Ctrl+Entrée. Codex et HTTP utilisent les outils
-natifs ; Claude renvoie une réponse ou une demande d'outil JSON par étape. Chaque mutation consomme
-le budget d'opérations.
+natifs du SDK ; Claude accède au même registre hôte par MCP natif. Chaque API applicative,
+y compris dans Code Mode, conserve les budgets ordinaires d'appels et de mutations.
 
 | Mode de permission | Outils par message | Opérations par message | Approbation |
 |---|---|---|---|
@@ -56,16 +57,17 @@ changements du jeu ou de l'espace de travail.
 
 Le tchat visible est conservé sans l'ancienne éviction à 32 messages. Pour les conversations SDK
 natives, la projection du contexte API possède une limite d'octets indépendante (0 = illimité) et
-préserve les groupes appel/résultat sans effacer l'historique complet. Les fournisseurs natifs gèrent
-leur contexte. La boucle Claude transmet un contexte récent borné à 16 messages et 24 000 caractères.
+préserve les groupes appel/résultat sans effacer l'historique complet. Codex et Claude gèrent leur contexte
+dans leurs sessions CLI natives.
 
 La conservation des checkpoints privés est désactivée par défaut. Activée pour les conversations SDK
 natives, elle utilise `CyGPUInspector/AssistantHistory/` dans le Local AppData de l'utilisateur,
-sans clé API. La boucle JSON Claude n'utilise pas ces checkpoints natifs. La restauration demande
+ou `App/AssistantHistory/` dans une copie portable, sans clé API. La restauration demande
 la session exacte ; une mutation échouée n'est jamais rejouée automatiquement. La découverte à la
-demande peut réduire le catalogue initial ; la découverte compacte dépend du seuil configuré.
+demande expose cinq outils passerelles, ou six avec Code Mode. Sa désactivation conserve le
+catalogue complet, sauf si Code Mode ou la documentation sélectionne explicitement une passerelle.
 
-### Ce qui est envoyé
+### Ce qui est envoyé {#what-is-sent}
 
 Le fournisseur reçoit vos messages, le contexte applicatif et les résultats d'outils demandés :
 métadonnées de frame, noms, timings, notes, désassemblage, HLSL reconstruit ou édité et exports gérés.
@@ -74,9 +76,9 @@ En mode Demander à chaque fois, la divulgation du code shader exige une approba
 d'identifiants dans le tchat. Les fichiers accessibles sont limités aux données gérées par l'app
 et aux dossiers d'import/export Automation documentés. Ce n'est pas un explorateur général.
 Les opérations avec sauvegarde conservent des fichiers de récupération ; consultez le
-[guide d'automatisation](../Automation.md) avant une restauration de notes, disposition ou profils.
+[guide d'automatisation](doc:automation) avant une restauration de notes, disposition ou profils.
 
-## Tâches sur les shaders : l'onglet Analyse IA
+## Tâches sur les shaders : l'onglet Analyse IA {#shader-jobs-the-ai-analysis-tab}
 
 Panneau Shader code > **Analyse IA**, pour le shader sélectionné :
 
@@ -93,7 +95,7 @@ date et la confiance. Un nettoyage s'ouvre dans l'éditeur HLSL, où il se compi
 n'importe quelle reconstruction. Une classification propose d'appliquer son tag ; il n'est appliqué
 que si vous cliquez.
 
-## Ce que l'IA fait, et à partir de quoi
+## Ce que l'IA fait, et à partir de quoi {#what-the-ai-does-and-from-what}
 
 Toujours à partir de données concrètes extraites par l'outil : désassemblage, pseudo-HLSL produit
 par un vrai décompilateur, bindings, graphe de dépendances, timings.
@@ -104,7 +106,7 @@ par un vrai décompilateur, bindings, graphe de dépendances, timings.
 * simplifier du code généré, expliquer des opérations mathématiques ;
 * proposer un nom de passe et un rôle (`Likely Role: Tonemapping — Confidence 92 %`).
 
-## Étiquetage des sources, tags et versionnement
+## Étiquetage des sources, tags et versionnement {#source-labelling-tags-and-versioning}
 
 **Étiquetage des sources.** Une annotation porte toujours son origine — `user`, `derived` ou
 `AI` — son type (`note`, `classification`, `cleanup`, `explanation`), son auteur (le modèle, pour
@@ -120,7 +122,7 @@ redémarrage du jeu, à sa mise à jour, et vaut même d'un jeu à l'autre.
 **Versionnement** (§58) : chaque annotation conserve modèle et version de prompt, ce qui permet de
 savoir qu'un résultat est périmé et de le régénérer.
 
-## Règles non négociables
+## Règles non négociables {#non-negotiable-rules}
 
 * Toute sortie IA est étiquetée `AI reconstructed` et distinguée de `Decompiler reconstructed`,
   elle-même distinguée de `Original source` — qui n'est jamais disponible (§31).
@@ -134,7 +136,7 @@ savoir qu'un résultat est périmé et de le régénérer.
 * L'assistant ne rapporte que ce qu'un résultat d'outil confirme : « compilé » ne dit rien de ce que
   le jeu affiche.
 
-## Analysis Snapshot
+## Analysis Snapshot {#analysis-snapshot}
 
 **Implémenté.** `AI analysis snapshot` écrit un répertoire autonome : une capture complète
 (`capture.json`, `events.bin`, `shaders/`) plus un dossier `analysis/` contenant

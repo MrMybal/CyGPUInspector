@@ -1,16 +1,17 @@
-# CyGPUInspectorMCP
 
-## Forme
+# CyGPUInspectorMCP {#cygpuinspectormcp}
 
-`CyGPUInspectorMCP.exe` utilise CyMCPSDK 0.7.5 pour MCP sur stdio et transmet les opérations au
+## Forme {#shape}
+
+`CyGPUInspectorMCP.exe` utilise CyMCPSDK 0.8.0 pour MCP sur stdio et transmet les opérations au
 standalone ouvert par son pipe nommé local. Le standalone possède l'état et les permissions ; les
 requêtes s'exécutent sur son thread d'interface. Le proxy peut conserver des snapshots bornés de gros
 résultats. Il ne s'accorde pas de permissions. Le standalone expose aussi les mêmes opérations en HTTP
 local à `http://127.0.0.1:41823/mcp`. Free utilise le constructeur loopback sans jeton du SDK
 et `Policy::allow_all()`, en conservant la validation des schémas.
 
-Sans argument, ou avec `mcp`, il expose les 111 outils. `mcp-compact` expose cinq passerelles de
-découverte et d'exécution, avec ressources pour les gros résultats. Le catalogue est paginé : suivez
+Sans argument, avec `mcp` ou `mcp-compact`, six outils assurent par défaut la découverte et les appels (cinq sans Code Mode).
+`mcp-full` conserve les 111 opérations historiques sans préfixes. Le catalogue est paginé : suivez
 `nextCursor` plutôt que de considérer le premier `tools/list` comme complet. Suivez `firstUri` et
 `nextUri` pour lire les fragments de résultats. L'entrée JSON-RPC comporte un objet par ligne ;
 stdout reste réservé au protocole. Le SDK traite initialisation, notifications, découverte, appels
@@ -19,9 +20,9 @@ découverte SDK 2026-07-28 ; les clients 2024 ne sont pas pris en charge par cet
 
 Pour les scripts : `--help`, `list`, `describe NOM`, `invoke NOM JSON` ou
 `invoke-file NOM FICHIER`. Le standalone doit être ouvert pour les appels applicatifs.
-Voir les commandes et procédures de récupération du [guide d'automatisation](../Automation.md).
+Voir les commandes et procédures de récupération du [guide d'automatisation](doc:automation).
 
-## Niveaux de permission
+## Niveaux de permission {#permission-levels}
 
 Le panneau MCP propose quatre profils :
 
@@ -55,14 +56,14 @@ le niveau du nom. Les mutations sont journalisées dans le standalone. Les 34 d�
 dans `McpTools.hpp` ; les 77 définitions applicatives dans `AutomationTools.hpp`.
 Les clés et l'attribution de permissions ne sont pas des outils appelables.
 
-## Pourquoi ces outils
+## Pourquoi ces outils {#why-these-tools}
 
 Partez des preuves : graphe de frame, lecteurs d'une ressource HDR, shaders de réduction et de flou,
 puis identifiants, timings et confiance. Avec la permission requise, désactivez un shader et observez
 le jeu pour vérifier l'hypothèse. Les outils applicatifs peuvent sélectionner ce shader, ouvrir
 l'éditeur et préserver un brouillon avant édition ; ils partagent les handlers de l'interface.
 
-## Réponses
+## Réponses {#answers}
 
 Les résultats identifient shaders, ressources et commandes. Noms de passes dérivés, HLSL reconstruit
 et intervalles de timing conservent leurs réserves : ni source originale ni preuve du rendu visuel.
@@ -72,7 +73,7 @@ ou une erreur de transport. Les gros résultats sont des snapshots immuables lus
 (32 Kio par défaut). Ils expirent après cinq minutes par défaut ; le stockage est borné à 64 Mio et
 128 résultats. Suivez les liens avant expiration ; les identifiants ne survivent pas au redémarrage.
 
-## Limites
+## Limites {#limits}
 
 * Désassemblage et décompilation peuvent lancer un travail asynchrone : interrogez à nouveau ensuite.
 * Un seul proxy local peut occuper le pipe à la fois.

@@ -7,7 +7,7 @@ previous: welcome
 next: navigation
 order: 1
 parent: welcome
-revision: 77cfe0a9f3ca
+revision: 757c2ffd5208
 ---
 
 # Installation and first connection {#installation-and-first-connection}
@@ -20,7 +20,7 @@ A fresh installation refuses a nonempty destination. Back up its data and follow
 
 ### Existing installations {#existing-installations}
 
-The corrected 0.5.3 package keeps the same application binaries and version. An existing GitHub-mode installation, including one under the earlier `CyGPUInspector-Managed` default, continues to work there. Repair and update use its recorded location; changing the default does not move it. Do not rename an installed folder or edit its receipts/registry. A same-version repack is not offered as a newer application version.
+Version 0.5.4 is a new application update with rebuilt native binaries and is offered to compatible 0.5.3 installations. The earlier 0.5.3 packaging correction retained the same application version. An existing GitHub-mode installation, including one under the earlier `CyGPUInspector-Managed` default, continues to work there. Repair and update use its recorded location; changing the default does not move it. Do not rename an installed folder or edit its receipts/registry. A same-version repack is not offered as a newer application version.
 
 Moving to the normal folder is optional. To do so safely:
 

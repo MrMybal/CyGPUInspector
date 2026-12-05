@@ -46,6 +46,8 @@ LICENCE_FILES = {
     'CyMCPSDK/nlohmann-MIT.txt': 'ThirdParty/CyMCPSDK/third_party/nlohmann/LICENSE.MIT',
     'CyMCPSDK/httplib-MIT.txt': 'ThirdParty/CyMCPSDK/third_party/httplib/LICENSE',
     'CyMCPSDK/picosha2-MIT.txt': 'ThirdParty/CyMCPSDK/third_party/picosha2/LICENSE',
+    'CyMCPSDK/CyInsightLib-MIT.txt': 'ThirdParty/CyMCPSDK/third_party/cyinsightlib/LICENSE',
+    'CyMCPSDK/QuickJS-NG-MIT.txt': 'ThirdParty/QuickJS-NG/LICENSE',
     'CyDoc/LICENSE.txt': 'ThirdParty/CyDoc/LICENSE',
     'CyDoc/ORIGIN.json': 'ThirdParty/CyDoc/ORIGIN.json',
     'CyDoc/marked-LICENSE.md': 'ThirdParty/CyDoc/licenses/marked-LICENSE.md',
@@ -225,13 +227,16 @@ def validate_licences(read, plugins, dxc=False, dxc_contents=None):
 
 
 def main():
+    global BIN
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--version', default=source_version())
     parser.add_argument('--plugin-builds', required=True)
     parser.add_argument('--dxc')
+    parser.add_argument('--bin', default=BIN, help='Directory containing the locally compiled release binaries')
     parser.add_argument('--output-root', default=os.path.join(ROOT, 'build', 'Release'),
                         help='Package output directory; use a separate directory to preserve an earlier release.')
     args = parser.parse_args()
+    BIN = os.path.abspath(args.bin)
 
     node = shutil.which('node')
     if not node:
@@ -306,6 +311,15 @@ def main():
                          .format(engine, required))
         # The add-on in the plugin is the one of this build, not an older copy.
         copy(os.path.join(BIN, 'CyGPUInspectorRS.addon64'), os.path.join(third_party, 'CyGPUInspectorRS.addon64'))
+
+    # Optional SDK documentation is a host-selected index, never loaded at startup.
+    for doc in ('AgentGuide.md', 'CyMCPSDK.md'):
+        copy(os.path.join(ROOT, 'Docs', doc), os.path.join(stage, 'App', doc))
+    copy(os.path.join(ROOT, 'Docs', 'examples', 'mcp-sdk080.json'),
+         os.path.join(stage, 'App', 'MCP', 'mcp-sdk080.json'))
+    copy(os.path.join(BIN, 'MCP', 'config.json'), os.path.join(stage, 'App', 'MCP', 'config.json'))
+    if os.path.isfile(os.path.join(BIN, 'CyInsightLib.dll')):
+        copy(os.path.join(BIN, 'CyInsightLib.dll'), os.path.join(stage, 'App', 'CyInsightLib.dll'))
 
     # Documentation and notices.
     for doc in ('README.md', 'README.fr.md', 'VERSION.md', 'VERSION.fr.md', 'LICENSE', 'THIRD-PARTY.md'):

@@ -6,7 +6,7 @@ section: User guide / Assistance and automation
 previous: welcome
 next: mcp
 order: 12
-revision: 3a48965ac078
+revision: 79510c5259cf
 ---
 
 # Use the built-in AI assistant {#use-the-built-in-ai-assistant}
@@ -36,7 +36,7 @@ See [the full AI reference](doc:ref-ai), including exact budgets, context limits
 
 ## SDK conversation settings {#sdk-settings}
 Codex and compatible HTTP providers use native SDK tool calls and streamed responses. Claude
-keeps the host JSON tool loop over the SDK provider. Cancellation stops generation without
+uses an authenticated temporary loopback MCP connection to the same host gateway. Cancellation stops generation without
 undoing completed operations. Connection settings independently control on-demand discovery,
 API context bytes (0 = unlimited) and optional private conversation checkpoints. History retention
 on disk is off by default; when enabled, checkpoints live in `CyGPUInspector/AssistantHistory/` under the current user’s Local AppData for managed/development copies, or `App/AssistantHistory/` inside an autonomous portable copy, without keys. API context projection preserves full history and tool-call/result

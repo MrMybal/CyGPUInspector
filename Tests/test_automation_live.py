@@ -8,10 +8,12 @@ checks=[]
 def check(value,label):
     if not value:raise AssertionError(label)
     checks.append(label);print('PASS:',label,flush=True)
-def run(runtime):
+def run(runtime,bin_dir=None):
+    binary=bin_dir or ROOT/'bin/Release'
     runtime=runtime.resolve();runtime.mkdir(parents=True,exist_ok=False)
     for name in ['CyGPUInspectorApp.exe','CyGPUInspectorMCP.exe','CyGPUInspectorFakeSession.exe']:
-        shutil.copy2(ROOT/'bin/Release'/name,runtime/name)
+        shutil.copy2(binary/name,runtime/name)
+    if (binary/'CyInsightLib.dll').exists():shutil.copy2(binary/'CyInsightLib.dll',runtime/'CyInsightLib.dll')
     shutil.copytree(ROOT/'Lang',runtime/'Lang')
     exe=runtime/'CyGPUInspectorMCP.exe'
     def call(name,args=None,expected=0):
@@ -115,7 +117,7 @@ def run(runtime):
                 payload=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
                 stage['calls']+=1
                 if stage['mode']=='tool' and not any(m['role']=='tool' for m in payload['messages']):
-                    delta={'tool_calls':[{'index':0,'id':'native-1','type':'function','function':{'name':'set_filters','arguments':json.dumps({'shaders':'native-chat-filter'})}}]};finish='tool_calls'
+                    delta={'tool_calls':[{'index':0,'id':'native-1','type':'function','function':{'name':'cy_tools_call','arguments':json.dumps({'name':'application.set_filters','arguments':{'shaders':'native-chat-filter'}})}}]};finish='tool_calls'
                 else:delta={'content':'The requested filter is applied.'};finish='stop'
                 self.send_response(200);self.send_header('Content-Type','text/event-stream');self.end_headers()
                 try:
@@ -125,7 +127,7 @@ def run(runtime):
                 except (BrokenPipeError,ConnectionResetError):pass
         server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Api);server.daemon_threads=True;server.block_on_close=False;threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
-            call('configure_assistant',{'provider':3,'model':'fixture-model','endpoint':f'http://127.0.0.1:{server.server_port}/v1/chat/completions','deferred_tools':False})
+            call('configure_assistant',{'provider':3,'model':'fixture-model','endpoint':f'http://127.0.0.1:{server.server_port}/v1/chat/completions','deferred_tools':True})
             call('connect_assistant')
             for _ in range(50):
                 if call('get_assistant_status')['ready']:break
@@ -148,4 +150,5 @@ def run(runtime):
     finally:
         stop();fake.terminate();fake.wait(timeout=8)
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--runtime',type=pathlib.Path,required=True);run(parser.parse_args().runtime)
+    parser=argparse.ArgumentParser();parser.add_argument('--runtime',type=pathlib.Path,required=True);parser.add_argument('--bin',type=pathlib.Path)
+    args=parser.parse_args();run(args.runtime,args.bin)

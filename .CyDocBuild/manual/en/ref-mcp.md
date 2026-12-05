@@ -7,22 +7,22 @@ previous: mcp
 next:
 order: 28
 parent: mcp
-revision: 01f6a48f07fc
+revision: f559ba44574a
 ---
 
 # CyGPUInspectorMCP {#cygpuinspectormcp}
 
 ## Shape {#shape}
 
-`CyGPUInspectorMCP.exe` uses CyMCPSDK 0.7.5 for MCP over stdio and forwards operations to the
+`CyGPUInspectorMCP.exe` uses CyMCPSDK 0.8.0 for MCP over stdio and forwards operations to the
 running standalone over its local named pipe. The standalone owns live state and permissions;
 requests execute on its interface thread. The proxy may retain bounded snapshots of large results.
 It does not grant itself host permissions. The standalone also serves the same operations through
 local HTTP at `http://127.0.0.1:41823/mcp`. Free uses the SDK unauthenticated loopback constructor
 and `Policy::allow_all()`; schema validation remains enabled.
 
-No argument, or `mcp`, starts the full 111-tool catalog. `mcp-compact` exposes five discovery and
-execution gateways with resource-backed large results. Discovery is paginated: follow `nextCursor`
+No argument, `mcp` or `mcp-compact` exposes six discovery/execution tools by default (five with Code Mode disabled). `mcp-full`
+preserves the 111 original unprefixed operations. Discovery is paginated: follow `nextCursor`
 instead of assuming the first `tools/list` response is complete. Follow returned `firstUri` and
 `nextUri` when reading result chunks. JSON-RPC input is one object per line; stdout is protocol only.
 The SDK handles initialization, notifications, discovery, tool calls and compact resources.

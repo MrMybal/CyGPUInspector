@@ -1,5 +1,6 @@
 #pragma once
 #include "Operations.hpp"
+#include "ToolExposure.hpp"
 #include "McpAccess.hpp"
 #include <cymcp/mcp.hpp>
 #include <atomic>
@@ -19,6 +20,7 @@ class McpHttpHost {
     std::mutex mutex_;
     std::deque<std::shared_ptr<Pending>> pending_;
     std::shared_ptr<cymcp::Registry> registry_;
+    std::unique_ptr<ToolExposure> exposure_;
     std::unique_ptr<cymcp::McpServer> mcp_;
     std::unique_ptr<cymcp::LocalHttpServer> http_;
     int port_ = 0;

@@ -72,10 +72,13 @@ Repository links supplement, and never replace, the complete license texts.
   MIT; full original text and generation dependency notices: CyDoc/.
   Reproducible local package provenance: .CyDocBuild/vendor/ORIGIN.json.
 
-CyMCPSDK 0.7.5, revision 35d2d4fd85982d3d0ba278594e85fa37f325b4f2:
+CyMCPSDK 0.8.0, revision ba03f643fd8173f9aae4e0b1b0e9c313300fe3a5:
 https://github.com/MrMybal/CyMCPSDK
 MIT; full SDK and dependency notices: CyMCPSDK/.
 Compiled from source: Core, Platform, Http, MCP and AI; no Local or ChatUI module.
+Optional CodeMode: QuickJS-NG 0.18.0, d7215b0ad3fc2c562e8317fd9bca058fd4863804 (MIT).
+Optional shared Insight runtime: CyInsightLib 0.1.1, bc844721f2c1be0d037cc506be4f7d0d921329a4 (MIT).
+Full additional notices: CyMCPSDK/QuickJS-NG-MIT.txt and CyMCPSDK/CyInsightLib-MIT.txt.
 
 libcurl 8.23.0: https://curl.se/download/curl-8.23.0.zip
 Source archive SHA-256: 85477fe11408471285f38a601e7c6f53470d13be9a5a316919b071ad02e68213

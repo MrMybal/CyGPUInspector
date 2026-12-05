@@ -7,7 +7,7 @@ previous: ai
 next: automation
 order: 13
 parent: ai
-sourceRevision: ced6f1b27f24
+sourceRevision: e7f149adc950
 ---
 
 # Connecter un agent externe avec MCP {#connect-an-external-agent-with-mcp}
@@ -63,9 +63,9 @@ Un seul proxy utilise le pipe à la fois. Si la connexion échoue, vérifiez l�
 Le [guide de pilotage applicatif](doc:automation) décrit les 111 opérations partagées :
 connexions, disposition, réglages, aperçus, notes, HLSL, mods et commandes de l’assistant.
 
-CyMCPSDK 0.7.5 fournit désormais le registre natif et le transport stdio. Sans argument,
-l’exécutable démarre toujours MCP. `mcp-compact` propose la découverte à la demande et des
-résultats privés par morceaux ; `mcp` conserve la découverte complète. L’initialisation accepte
+CyMCPSDK 0.8.0 fournit le registre natif et le transport stdio. Sans argument, `mcp` et
+`mcp-compact` exposent six outils de découverte à la demande par défaut (cinq sans Code Mode). `mcp-full` conserve le catalogue
+complet historique. L’initialisation accepte
 2025-11-25 et 2025-06-18, pas 2024-11-05.
 
 ```powershell
@@ -107,3 +107,32 @@ ReShade charge l’observateur. Le standalone possède l’analyse, les fichiers
 ```diagram
 {"type":"flow","title":"Circulation des données","nodes":[{"id":"game","label":"Jeu + ReShade","x":0,"y":0,"width":280},{"id":"transport","label":"Mémoire partagée / pipes","x":300,"y":0,"width":280},{"id":"app","label":"Analyse standalone","x":600,"y":0,"width":280},{"id":"files","label":"Captures / profils / mods","x":600,"y":160,"width":280},{"id":"ai","label":"Fournisseur IA / agent MCP","x":300,"y":160,"width":280}],"edges":[{"from":"game","to":"transport","label":"observations"},{"from":"transport","to":"app","label":"inspection"},{"from":"app","to":"files","label":"sauvegarde"},{"from":"ai","to":"app","label":"outils autorisés"}],"description":"ReShade observe le jeu. Mémoire partagée et pipes transmettent les relevés au standalone, qui sauvegarde les analyses et contrôle les demandes des assistants."}
 ```
+
+## Outils à la demande, résultats filtrés et documentation {#sdk-on-demand}
+
+Utilisez `cy_tools_search` avec `view:"categories"` pour les nombres de fonctions, puis
+`category` et `query` pour trouver des fonctions telles que `shaders.inspect_shader`.
+Chargez uniquement les schémas nécessaires avec `cy_tools_describe`, puis appelez
+`cy_tools_call`. Chaque opération reste accessible, avec les mêmes permissions et
+la même validation des arguments.
+
+L’objet `grep` de `cy_tools_call` filtre le résultat nativement avant transmission :
+`{text:"error",ignore_case:true,limit:20,context_lines:1}`. Poursuivez avec
+`cy_resources_grep`, le `resource.uri` reçu, les mêmes options et `nextCursor`.
+La commande est exécutée une seule fois ; un résultat expiré n’autorise jamais
+le rejeu d’une modification.
+
+Code Mode est activé par défaut dans la version 0.5.4 et ajoute `cy_tools_execute`.
+`CYGI_MCP_CODE_MODE=0` ou `code_mode:false` le désactive à l’exécution ;
+`CYMCP_BUILD_CODE_MODE=OFF` permet de compiler sans ce module. JavaScript s’exécute
+dans l’application, enchaîne `tools.call` et retourne seulement les champs sélectionnés.
+Sans Code Mode, utilisez des appels séparés. Codex utilise les outils dynamiques ;
+Claude utilise MCP natif.
+
+L’index documentaire est activé par défaut par `MCP/config.json`, situé à côté de
+l’exécutable. `CYGI_MCP_CONFIG` choisit une autre configuration ;
+`documentation.enabled:false` désactive l’index. Les documents restent lus à la demande. `cy_tools_search({view:"documentation"})` liste le guide IA et le
+manuel CyDoc complet. Seules les entrées `readable:true` disposent d’un contenu
+explicitement enregistré pour `cy_resources_read`. Les liens acceptent les formats
+CyDoc, Markdown, HTML, PDF, OpenAPI ou une étiquette personnalisée ; ils ne téléchargent
+pas les documents. Les chemins sont relatifs au fichier de configuration JSON.

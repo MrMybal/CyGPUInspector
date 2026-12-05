@@ -6,7 +6,7 @@ section: Guide utilisateur / Assistance et automatisation
 previous: welcome
 next: mcp
 order: 12
-sourceRevision: 3a48965ac078
+sourceRevision: 79510c5259cf
 ---
 
 # Utiliser l’assistant IA intégré {#use-the-built-in-ai-assistant}
@@ -36,7 +36,7 @@ Voir [la référence IA complète](doc:ref-ai), ses budgets, limites de contexte
 
 ## Réglages des conversations SDK {#sdk-settings}
 Codex et les API HTTP compatibles utilisent les appels d’outils natifs du SDK et des réponses
-progressives. Claude conserve la boucle JSON hôte avec le fournisseur SDK. L’annulation arrête
+progressives. Claude utilise une connexion MCP locale temporaire authentifiée vers la même passerelle. L’annulation arrête
 la génération sans annuler les opérations déjà réalisées. Les réglages de connexion séparent
 la découverte à la demande, le budget du contexte API (0 = illimité) et les checkpoints privés
 facultatifs. La conservation sur disque est désactivée par défaut ; une fois activée, les fichiers

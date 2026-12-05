@@ -2,7 +2,8 @@
 import argparse,json,pathlib,shutil,socket,subprocess,time,urllib.request,urllib.error
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 
-def run(runtime,hub=None):
+def run(runtime,hub=None,bin_dir=None):
+    binary=bin_dir or ROOT/'bin/Release'
     runtime=runtime.resolve();runtime.mkdir(parents=True,exist_ok=False);checks=[]
     def check(value,label):
         if not value:raise AssertionError(label)
@@ -10,7 +11,8 @@ def run(runtime,hub=None):
     for profile in [None,'free','local_controlled','token_only','protected','unknown','disabled']:
         folder=runtime/(profile or 'migrated');folder.mkdir()
         for name in ['CyGPUInspectorApp.exe','CyGPUInspectorMCP.exe','CyGPUInspectorLocalMcpTests.exe']:
-            shutil.copy2(ROOT/'bin/Release'/name,folder/name)
+            shutil.copy2(binary/name,folder/name)
+        if (binary/'CyInsightLib.dll').exists():shutil.copy2(binary/'CyInsightLib.dll',folder/'CyInsightLib.dll')
         shutil.copytree(ROOT/'Lang',folder/'Lang')
         with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
         prefs={'language':'fr','unrelated':{'keep':'user data'},'mcp':{'enabled':True,'port':port,'custom':'preserve'}}
@@ -26,7 +28,7 @@ def run(runtime,hub=None):
             req=urllib.request.Request(url,data=json.dumps({'jsonrpc':'2.0','id':seq,'method':method,'params':params}).encode(),headers=headers)
             with urllib.request.urlopen(req,timeout=8) as response:
                 session=response.headers.get('Mcp-Session-Id',session);return json.load(response)
-        def invoke(name,args=None):return rpc('tools/call',{'name':name,'arguments':args or {}})['result']
+        def invoke(name,args=None):return rpc('tools/call',{'name':'cy_tools_call','arguments':{'name':'application.'+name,'arguments':args or {}}})['result']
         try:
             for _ in range(100):
                 state=subprocess.run([str(cli),'invoke','get_application_state','{}'],capture_output=True,timeout=10)
@@ -48,9 +50,9 @@ def run(runtime,hub=None):
             with urllib.request.urlopen(f'http://127.0.0.1:{port}/.well-known/cymcp',timeout=5) as response:
                 advertisement=json.load(response)
                 check(response.headers.get('Cache-Control')=='no-store','advertisement is not cached')
-            check(advertisement=={'protocol':'mcp','path':'/mcp','name':'CyGPUInspector','version':'0.7.5','requiresToken':requires_token},f'{profile or "migrated"}: exact public identity without token, secrets or tool catalogue')
+            check(advertisement=={'protocol':'mcp','path':'/mcp','name':'CyGPUInspector','version':'0.8.0','requiresToken':requires_token},f'{profile or "migrated"}: exact public identity without token, secrets or tool catalogue')
             probe=subprocess.run([str(folder/'CyGPUInspectorLocalMcpTests.exe'),'--probe',url],capture_output=True,timeout=10)
-            check(probe.returncode==0 and json.loads(probe.stdout)=={'name':'CyGPUInspector','version':'0.7.5','advertised':requires_token,'status':'authentication_required' if requires_token else 'active'},'native probe_local_mcp identifies active profile without token')
+            check(probe.returncode==0 and json.loads(probe.stdout)=={'name':'CyGPUInspector','version':'0.8.0','advertised':requires_token,'status':'authentication_required' if requires_token else 'active'},'native probe_local_mcp identifies active profile without token')
             try:urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{port}/v1',data=b'{}',headers={'Content-Type':'application/json'}),timeout=5)
             except urllib.error.HTTPError as error:check(error.code==401,'/v1 retains token authentication')
             else:raise AssertionError('/v1 accepted a tokenless request')
@@ -59,7 +61,7 @@ def run(runtime,hub=None):
                 check(scanned.returncode==0,'CyMCPHub local inventory completed')
                 inventory=json.loads(scanned.stdout)
                 matches=[s for s in inventory['servers'] if s.get('connection',{}).get('url')==url]
-                check(len(matches)==1 and matches[0].get('serverName')=='CyGPUInspector' and matches[0].get('serverVersion')=='0.7.5',f'CyMCPHub detects {profile} application by port scan')
+                check(len(matches)==1 and matches[0].get('serverName')=='CyGPUInspector' and matches[0].get('serverVersion')=='0.8.0',f'CyMCPHub detects {profile} application by port scan')
                 expected='authentication_required' if requires_token else 'verified'
                 check(matches[0]['status']==expected,f'CyMCPHub reports {profile} status correctly')
                 (folder/'hub-result.json').write_text(json.dumps(matches,indent=2),encoding='utf-8')
@@ -92,5 +94,5 @@ def run(runtime,hub=None):
     (runtime/'results.json').write_text(json.dumps({'passed':True,'checks':checks},indent=2),encoding='utf-8')
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--runtime',type=pathlib.Path,required=True);parser.add_argument('--hub',type=pathlib.Path)
-    args=parser.parse_args();run(args.runtime,args.hub)
+    parser=argparse.ArgumentParser();parser.add_argument('--runtime',type=pathlib.Path,required=True);parser.add_argument('--hub',type=pathlib.Path);parser.add_argument('--bin',type=pathlib.Path)
+    args=parser.parse_args();run(args.runtime,args.hub,args.bin)

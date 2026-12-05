@@ -1,16 +1,17 @@
-# CyGPUInspectorMCP
 
-## Shape
+# CyGPUInspectorMCP {#cygpuinspectormcp}
 
-`CyGPUInspectorMCP.exe` uses CyMCPSDK 0.7.5 for MCP over stdio and forwards operations to the
+## Shape {#shape}
+
+`CyGPUInspectorMCP.exe` uses CyMCPSDK 0.8.0 for MCP over stdio and forwards operations to the
 running standalone over its local named pipe. The standalone owns live state and permissions;
 requests execute on its interface thread. The proxy may retain bounded snapshots of large results.
 It does not grant itself host permissions. The standalone also serves the same operations through
 local HTTP at `http://127.0.0.1:41823/mcp`. Free uses the SDK unauthenticated loopback constructor
 and `Policy::allow_all()`; schema validation remains enabled.
 
-No argument, or `mcp`, starts the full 111-tool catalog. `mcp-compact` exposes five discovery and
-execution gateways with resource-backed large results. Discovery is paginated: follow `nextCursor`
+No argument, `mcp` or `mcp-compact` exposes six discovery/execution tools by default (five with Code Mode disabled). `mcp-full`
+preserves the 111 original unprefixed operations. Discovery is paginated: follow `nextCursor`
 instead of assuming the first `tools/list` response is complete. Follow returned `firstUri` and
 `nextUri` when reading result chunks. JSON-RPC input is one object per line; stdout is protocol only.
 The SDK handles initialization, notifications, discovery, tool calls and compact resources.
@@ -19,9 +20,9 @@ Supported protocols include 2025-06-18, 2025-11-25 and the SDK's 2026-07-28 disc
 
 For scripts, use `--help`, `list`, `describe NAME`, `invoke NAME JSON` or
 `invoke-file NAME FILE`. A running standalone is required for application invocations.
-See [the automation guide](Automation.md) for exact commands and recovery workflows.
+See [the automation guide](doc:automation) for exact commands and recovery workflows.
 
-## Permission levels
+## Permission levels {#permission-levels}
 
 The MCP panel offers four profiles:
 
@@ -54,14 +55,14 @@ or discovery rather than inferring it from its name. Mutation calls are logged i
 The 34 GPU definitions are in `McpTools.hpp`; 77 application definitions are in `AutomationTools.hpp`.
 Keys and permission grants are not exposed as callable tools.
 
-## Why these tools
+## Why these tools {#why-these-tools}
 
 Walk concrete evidence: get the frame graph, find readers of the HDR resource, inspect downsample
 and blur shaders, then report IDs, timings and confidence. With the required permission, disable
 a shader and observe the game to test a hypothesis. Application tools can select that shader,
 open its editor and preserve a draft before editing; they reuse the same handlers as the UI.
 
-## Answers
+## Answers {#answers}
 
 Results identify their shaders, resources and commands. Derived pass names, reconstructed HLSL
 and timing intervals retain their caveats; they are not original source or proof of visual output.
@@ -71,7 +72,7 @@ Large results are immutable snapshots, read in chunks (32 KiB by default). They 
 minutes by default and the store is bounded to 64 MiB and 128 results. Follow the returned resource
 links before expiry; do not assume handles survive a proxy restart.
 
-## Limits
+## Limits {#limits}
 
 * Disassembly and decompilation may start background work: inspect again when it completes.
 * One local proxy can occupy the named pipe at a time.

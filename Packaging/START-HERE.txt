@@ -1,4 +1,4 @@
-CyGPUInspector 0.5.3
+CyGPUInspector 0.5.4
 ====================
 
 (Français : voir COMMENCER-ICI.txt)

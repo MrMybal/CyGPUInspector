@@ -7,6 +7,9 @@
 #include <thread>
 
 using namespace cymcp;
+Json call(McpClient& client, const std::string& name, const Json& args=Json::object()) {
+    return client.call_tool("cy_tools_call",{{"name",cygi::CategorizedOperationName(name)},{"arguments",args}});
+}
 void check(bool value, const std::source_location& where = std::source_location::current()) {
     if (!value) throw std::runtime_error("Local MCP assertion failed at line " + std::to_string(where.line()));
 }
@@ -22,10 +25,11 @@ int main(int argc, char** argv) {
     if (argc == 2) {
         // Real application acceptance path: URL only, no token and no callbacks/confirmation.
         McpClient client(argv[1]); client.connect();
-        check(client.list_tools().size() == 111);
-        check(client.call_tool("get_application_state",Json::object())["structuredContent"]["ok"] == true);
-        check(client.call_tool("set_filters",{{"shaders","sdk-url-only"}})["structuredContent"]["ok"] == true);
-        check(client.call_tool("get_application_state",Json::object())["structuredContent"]["result"]["shader_filter"] == "sdk-url-only");
+        check(client.list_tools().size() >= 5 && client.list_tools().size() <= 6);
+        check(client.call_tool("cy_tools_search",{{"view","categories"}})["structuredContent"]["total_functions"]==111);
+        check(call(client,"get_application_state")["structuredContent"]["ok"] == true);
+        check(call(client,"set_filters",{{"shaders","sdk-url-only"}})["structuredContent"]["ok"] == true);
+        check(call(client,"get_application_state")["structuredContent"]["result"]["shader_filter"] == "sdk-url-only");
         std::cout << "Real application: SDK URL-only client discovers all 111 operations, reads and mutates\n";
         return 0;
     }
@@ -78,11 +82,12 @@ int main(int argc, char** argv) {
             check(no_token_failed==access.require_token);
             if(access.require_token){bool bad=false;try{McpClient wrong(url,"incorrect-test-token");wrong.connect();}catch(const Error&){bad=true;}check(bad);}
             McpClient client(url,access.require_token?token:std::string());client.connect();
-            check(client.list_tools().size()==111);
-            check(client.call_tool("get_application_state",Json::object())["structuredContent"]["ok"]==true);
-            bool denied=false;try{denied=client.call_tool("set_filters",{{"shaders","test"}}).value("isError",false);}catch(const Error&){denied=true;}
+            check(client.list_tools().size()>=5 && client.list_tools().size()<=6);
+            check(client.call_tool("cy_tools_search",{{"view","categories"}})["structuredContent"]["total_functions"]==111);
+            check(call(client,"get_application_state")["structuredContent"]["ok"]==true);
+            bool denied=false;try{denied=call(client,"set_filters",{{"shaders","test"}}).value("isError",false);}catch(const Error&){denied=true;}
             check(denied==access.control_operations);
-            bool invalid=false;try{invalid=client.call_tool("get_application_state",{{"unexpected",true}}).value("isError",false);}catch(const Error&){invalid=true;}check(invalid);
+            bool invalid=false;try{invalid=call(client,"get_application_state",{{"unexpected",true}}).value("isError",false);}catch(const Error&){invalid=true;}check(invalid);
         }catch(...){failure=std::current_exception();}done=true;});
         auto deadline=Clock::now()+std::chrono::seconds(20);
         while(!done && Clock::now()<deadline){host.Pump([&](const auto& name,const auto&,const auto&){if(name=="set_filters")++writes;return Json{{"ok",true},{"result",Json::object()}};});std::this_thread::sleep_for(std::chrono::milliseconds(2));}
